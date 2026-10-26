@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useScroll } from "motion/react";
 import { ArrowUpRight, MessageCircleQuestion, Play } from "lucide-react";
 import { Container } from "@/components/ui/Primitives";
+import { FaqComingSoon } from "@/features/faq/FaqComingSoon";
 import { FaqItem } from "@/features/faq/FaqItem";
 import {
   PANEL_DURATION,
@@ -173,7 +174,7 @@ function TopicColumn({ active, listRef }: { active: string; listRef: React.RefOb
               />
             </span>
 
-            {FAQ_TOPICS.map(({ id, category, icon: Icon, questions }) => {
+            {FAQ_TOPICS.map(({ id, category, icon: Icon, questions, comingSoon }) => {
               const current = id === active;
               return (
                 <li key={id}>
@@ -212,23 +213,30 @@ function TopicColumn({ active, listRef }: { active: string; listRef: React.RefOb
                     >
                       {category}
                     </span>
-                    <span
-                      className={cn(
-                        "tabular relative flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[0.7rem] font-semibold transition-colors duration-300",
-                        current ? "bg-accent-soft text-accent-strong" : "text-faint",
-                      )}
-                    >
-                      {questions.length}
-                      <span className="sr-only"> questions</span>
-                    </span>
+                    {comingSoon ? (
+                      <SoonTag />
+                    ) : (
+                      <span
+                        className={cn(
+                          "tabular relative flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[0.7rem] font-semibold transition-colors duration-300",
+                          current ? "bg-accent-soft text-accent-strong" : "text-faint",
+                        )}
+                      >
+                        {questions.length}
+                        <span className="sr-only"> questions</span>
+                      </span>
+                    )}
                   </a>
                 </li>
               );
             })}
           </ul>
 
-          {/* Inset like the rows above, so its text lines up with their marks. */}
-          <div className="relative mt-3 rounded-2xl border border-tint/[0.07] bg-tint/[0.025] px-3 py-4">
+          {/* Inset like the rows above, so its text lines up with their marks.
+              Left out on short screens, where the column would otherwise run
+              past the bottom while it rides along; the page's closing panel
+              offers the same address. */}
+          <div className="relative mt-3 rounded-2xl border border-tint/[0.07] bg-tint/[0.025] px-3 py-4 [@media(max-height:50rem)]:hidden">
             <div className="flex items-center gap-2.5">
               <MessageCircleQuestion className="size-4 text-orange-strong" aria-hidden />
               <p className="font-display text-[0.9rem] font-semibold text-fg">Can’t find your answer?</p>
@@ -283,7 +291,7 @@ function TopicBar({ active }: { active: string }) {
           ref={scrollerRef}
           className="hide-scrollbar flex gap-1 overflow-x-auto rounded-full [mask-image:linear-gradient(90deg,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]"
         >
-          {FAQ_TOPICS.map(({ id, category, icon: Icon }) => {
+          {FAQ_TOPICS.map(({ id, category, icon: Icon, comingSoon }) => {
             const current = id === active;
             return (
               <li key={id} className="shrink-0">
@@ -307,6 +315,7 @@ function TopicBar({ active }: { active: string }) {
                   )}
                   <Icon aria-hidden className={cn("relative size-3.5", current ? "text-accent-strong" : "text-faint")} />
                   <span className="relative">{category}</span>
+                  {comingSoon && <SoonTag />}
                 </a>
               </li>
             );
@@ -317,9 +326,20 @@ function TopicBar({ active }: { active: string }) {
   );
 }
 
+/** "Soon", in place of a count, for a topic whose answers are still being written. */
+function SoonTag() {
+  return (
+    <span className="relative flex h-5 items-center rounded-full bg-orange-soft px-2 font-display text-[0.56rem] font-semibold tracking-[0.16em] text-orange-strong uppercase">
+      Soon
+      <span className="sr-only">: answers coming</span>
+    </span>
+  );
+}
+
 /**
  * One topic: its mark, name, what it covers and how much is in it, then its
- * questions. The rows rise in one after another as the section arrives.
+ * questions. The rows rise in one after another as the section arrives. A
+ * topic still being written says so instead, where its questions will go.
  */
 function TopicSection({
   topic,
@@ -330,7 +350,7 @@ function TopicSection({
   expanded: string | null;
   onToggle: (id: string) => void;
 }) {
-  const { id, icon: Icon, category, summary, questions, videoCount } = topic;
+  const { id, icon: Icon, category, summary, questions, videoCount, comingSoon } = topic;
   const number = FAQ_TOPICS.indexOf(topic) + 1;
 
   return (
@@ -360,7 +380,11 @@ function TopicSection({
               <MetaItem>
                 Topic {String(number).padStart(2, "0")} / {String(FAQ_TOPICS.length).padStart(2, "0")}
               </MetaItem>
-              <MetaItem>{questions.length} questions</MetaItem>
+              {comingSoon ? (
+                <MetaItem className="text-orange-strong">Coming soon</MetaItem>
+              ) : (
+                <MetaItem>{questions.length} questions</MetaItem>
+              )}
               {videoCount > 0 && (
                 <MetaItem className="text-orange-strong">
                   <span className="flex items-center gap-1">
@@ -381,17 +405,21 @@ function TopicSection({
         </div>
       </motion.header>
 
-      <motion.ul
-        initial="hidden"
-        whileInView="shown"
-        viewport={{ once: true, margin: "-8% 0px" }}
-        variants={{ hidden: {}, shown: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }}
-        className="divide-y divide-tint/[0.07] overflow-hidden rounded-3xl border border-[var(--glass-border)] bg-[var(--glass-bg)] shadow-[var(--shadow-card)] backdrop-blur-xl"
-      >
-        {questions.map((entry, i) => (
-          <FaqItem key={entry.id} entry={entry} index={i} open={expanded === entry.id} onToggle={onToggle} />
-        ))}
-      </motion.ul>
+      {comingSoon ? (
+        <FaqComingSoon id={id} />
+      ) : (
+        <motion.ul
+          initial="hidden"
+          whileInView="shown"
+          viewport={{ once: true, margin: "-8% 0px" }}
+          variants={{ hidden: {}, shown: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } } }}
+          className="divide-y divide-tint/[0.07] overflow-hidden rounded-3xl border border-[var(--glass-border)] bg-[var(--glass-bg)] shadow-[var(--shadow-card)] backdrop-blur-xl"
+        >
+          {questions.map((entry, i) => (
+            <FaqItem key={entry.id} entry={entry} index={i} open={expanded === entry.id} onToggle={onToggle} />
+          ))}
+        </motion.ul>
+      )}
     </section>
   );
 }

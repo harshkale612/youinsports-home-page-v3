@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   ChessKnight,
+  ChessRook,
   CircleHelp,
   ClipboardList,
   CreditCard,
@@ -9,7 +10,7 @@ import {
   Rocket,
   type LucideIcon,
 } from "lucide-react";
-import { FAQ_CATEGORIES, categoryId, type FaqEntry } from "@/data/faq";
+import { FAQ_CATEGORIES, categoryId, type FaqCategory, type FaqEntry } from "@/data/faq";
 
 /**
  * Each topic's mark and a one-line summary. The summaries only name what the
@@ -50,8 +51,33 @@ export function hasVideo(entry: FaqEntry): entry is FaqEntry & { videoId: string
   return Boolean(entry.hasVideo && entry.videoId);
 }
 
-/** The FAQ's categories as the page shows them: an id, a mark, a summary, and the questions under each. */
-export const FAQ_TOPICS = FAQ_CATEGORIES.map((category) => {
+/** A topic as the page shows it: an id, a mark, a summary, and the questions under it. */
+export type FaqTopic = FaqCategory & {
+  id: string;
+  icon: LucideIcon;
+  summary: string;
+  videoCount: number;
+  /** Its answers are still being written: the page shows the topic, marked "coming soon", with no questions yet. */
+  comingSoon?: boolean;
+};
+
+/**
+ * The smart chessboard (sold on the Products page), whose answers aren't
+ * written yet. It isn't part of the app's FAQ that `FAQ_CATEGORIES`
+ * transcribes, so it's added here rather than there. Give it questions in
+ * `FAQ_CATEGORIES` once they're written, and drop it from here.
+ */
+const CHESSBOARD_SOON: FaqTopic = {
+  category: "Smart Chessboard",
+  questions: [],
+  id: "smart-chessboard",
+  icon: ChessRook,
+  summary: "The real chessboard, with real pieces, that records your game as you play it.",
+  videoCount: 0,
+  comingSoon: true,
+};
+
+const FROM_DATA: FaqTopic[] = FAQ_CATEGORIES.map((category) => {
   const id = categoryId(category.category);
   return {
     ...category,
@@ -62,7 +88,15 @@ export const FAQ_TOPICS = FAQ_CATEGORIES.map((category) => {
   };
 });
 
-export type FaqTopic = (typeof FAQ_TOPICS)[number];
+/** Where the chessboard goes: with the other chess topic, after AI Chess Premium (last, if that's gone). */
+const CHESSBOARD_AT = FROM_DATA.findIndex((topic) => topic.id === "ai-chess-premium") + 1 || FROM_DATA.length;
+
+/** The topics in page order. */
+export const FAQ_TOPICS: FaqTopic[] = [
+  ...FROM_DATA.slice(0, CHESSBOARD_AT),
+  CHESSBOARD_SOON,
+  ...FROM_DATA.slice(CHESSBOARD_AT),
+];
 
 export const TOPIC_IDS: ReadonlySet<string> = new Set(FAQ_TOPICS.map((topic) => topic.id));
 
