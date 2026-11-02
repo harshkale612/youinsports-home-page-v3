@@ -23,7 +23,7 @@ const GROUPS = [
     links: [
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
-      // { label: "Contact", href: "/contact" }, // Contact page switched off for now.
+      { label: "Contact", href: "/contact" },
     ],
   },
 ];

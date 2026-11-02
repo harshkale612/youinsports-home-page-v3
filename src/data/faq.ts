@@ -1,5 +1,3 @@
-import { SUPPORT_EMAIL } from "@/data/contact";
-
 /**
  * The FAQ page: its questions and answers, and the few brand values it needs.
  *
@@ -13,12 +11,8 @@ import { SUPPORT_EMAIL } from "@/data/contact";
 /** The name the copy uses. */
 export const BRAND_NAME = "YouInSports";
 
-/**
- * Where "Contact our support team" and "Send Email" lead: straight to the
- * support inbox while the contact page is switched off.
- */
-// export const CONTACT_PATH = "/contact";
-export const CONTACT_PATH = `mailto:${SUPPORT_EMAIL}`;
+/** Where the FAQ sends anyone its answers don't cover: the contact page. */
+export const CONTACT_PATH = "/contact";
 
 /** The canonical origin, as in the root layout's `metadataBase`. */
 export const SITE_URL = "https://www.youinsports.ai";
