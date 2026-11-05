@@ -1,7 +1,24 @@
 import Link from "next/link";
 import { Container, Wordmark } from "@/components/ui/Primitives";
+import {
+  RETURNS_PATH,
+  SHIPPING_PATH,
+  SHOP_ALL_PATH,
+  categoryPath,
+} from "@/features/merchandise/lib/routes";
 
 const GROUPS = [
+  {
+    title: "Shop",
+    links: [
+      { label: "Shop all", href: SHOP_ALL_PATH },
+      { label: "T-Shirts", href: categoryPath("t-shirts") },
+      { label: "Hoodies", href: categoryPath("hoodies") },
+      { label: "Accessories", href: categoryPath("accessories") },
+      { label: "Shipping information", href: SHIPPING_PATH },
+      { label: "Returns & refunds", href: RETURNS_PATH },
+    ],
+  },
   {
     title: "Explore",
     links: [
@@ -43,7 +60,9 @@ export function Footer() {
         className="pointer-events-none absolute -right-40 -bottom-72 size-[36rem] rounded-full bg-[radial-gradient(circle,rgb(240_107_40/0.14),transparent_65%)]"
       />
       <Container className="relative">
-        <div className="flex flex-col gap-12 md:flex-row md:justify-between">
+        {/* Four link groups only sit beside the blurb from `lg`; below that
+            the blurb leads and the groups get the full width. */}
+        <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
           <div className="max-w-xs">
             <p className="font-display text-sm font-bold tracking-[0.22em] uppercase">
               <Wordmark />
@@ -54,7 +73,7 @@ export function Footer() {
             </p>
           </div>
 
-          <nav className="grid grid-cols-2 gap-x-10 gap-y-9 sm:grid-cols-3 md:gap-x-16" aria-label="Footer">
+          <nav className="grid grid-cols-2 gap-x-10 gap-y-9 sm:grid-cols-4 md:gap-x-14 xl:gap-x-16" aria-label="Footer">
             {GROUPS.map((group) => (
               <div key={group.title}>
                 <h2 className="font-display text-[0.58rem] font-semibold tracking-[0.22em] text-[var(--footer-heading)] uppercase">

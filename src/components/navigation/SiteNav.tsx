@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/ui/Primitives";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ShopNavControls } from "@/features/merchandise/nav/ShopNavControls";
 import { Search, Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,9 @@ export function SiteNav({
   return (
     <header
       className={cn(
-        "inset-x-0 top-0 z-50",
+        // A store dialog hides the scrollbar; its width comes back as padding
+        // so the bar's controls don't jump sideways.
+        "inset-x-0 top-0 z-50 pr-[var(--scroll-lock-gap,0px)]",
         position === "fixed"
           ? "fixed transition-[background-color,border-color,backdrop-filter] duration-500"
           : "relative",
@@ -132,6 +135,9 @@ export function SiteNav({
           {/* Below 360px there isn't room for every control once the bar
               carries an action, so the toggle moves into the menu. */}
           <ThemeToggle className="max-[359px]:hidden" />
+
+          {/* Saved items and the bag (in the store, or once the bag has items). */}
+          <ShopNavControls />
 
           {actions}
 

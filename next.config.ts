@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The store lives at /merchandise; /shop was the URL first suggested for it.
+  // Temporary (307), since the store's URLs may still settle.
+  async redirects() {
+    return [
+      { source: "/shop", destination: "/merchandise", permanent: false },
+      { source: "/shop/products/:slug", destination: "/merchandise/products/:slug", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

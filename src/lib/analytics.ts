@@ -55,7 +55,23 @@ export type AnalyticsEvent =
   | "faq_cta_clicked"
   | "faq_searched"
   | "faq_topic_selected"
-  | "faq_link_copied";
+  | "faq_link_copied"
+  // Merchandise store
+  | "merch_viewed"
+  | "merch_cta_clicked"
+  | "merch_product_viewed"
+  | "merch_quick_view_opened"
+  | "merch_filter_changed"
+  | "merch_searched"
+  | "merch_sorted"
+  | "merch_added_to_cart"
+  | "merch_removed_from_cart"
+  | "merch_cart_opened"
+  | "merch_wishlist_toggled"
+  | "merch_moved_to_cart"
+  | "merch_checkout_started"
+  | "merch_checkout_submitted"
+  | "merch_newsletter_submitted";
 
 /**
  * Dev-mode logging today; swap the body for a PostHog/Segment call later
