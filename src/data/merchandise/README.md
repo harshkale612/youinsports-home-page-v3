@@ -1,8 +1,9 @@
 # Merchandise store: photos and product data
 
-The store (`/merchandise`) is fully built, but every photograph slot shows a designed
-placeholder until you add the real photo. Adding a photo takes two steps and never
-touches a component:
+The store (`/merchandise`) is fully built. A photograph slot shows a designed placeholder
+until it has a photo. Today every slot except the gym bag's "Carried" shot holds a concept
+photo from `assets/youinsports-merchandise-assets/`; replace them with real photography
+before launch. Adding or replacing a photo takes two steps and never touches a component:
 
 1. Put the file in `public/` at the path listed below.
 2. In [`photos.ts`](./photos.ts), set that slot's `src` to the same path, without `public`.
@@ -125,6 +126,8 @@ featured order) lives in [`products.ts`](./products.ts):
 
 These were written so the store looks complete. They are not decisions:
 
+- Product and campaign photos: concept images cropped from one AI contact sheet, with
+  AI-drawn logo patches rather than the official artwork
 - Product descriptions, summaries and highlights
 - Colour names and swatch colours
 - Badges ("New", "Essential") and the `addedAt` dates behind "Newest"

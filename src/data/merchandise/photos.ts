@@ -15,6 +15,12 @@ import type { CampaignPhotoId, MerchPhoto, Product, ProductPhotos } from "@/type
  *
  * Shapes: product shots are 4:5 portrait (1600 × 2000 px recommended).
  * Campaign sizes are listed on each slot below.
+ *
+ * Current photos are concept images from `assets/youinsports-merchandise-assets/`
+ * (crops of one AI contact sheet, most under 750 px wide, with AI-drawn logo
+ * patches), with the pack's blurred filler bands cut away. Treat them as
+ * placeholders until a real shoot: replace a file under a new name (see the
+ * README's "Replacing a photo later").
  */
 
 const PRODUCT_DIR = "/merchandise/products";
@@ -26,91 +32,92 @@ export const PHOTO_FOLDERS = { products: PRODUCT_DIR, campaign: CAMPAIGN_DIR } a
 export const PRODUCT_PHOTOS: Record<string, ProductPhotos> = {
   "performance-tee": {
     // public/merchandise/products/performance-tee/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Performance T-Shirt, front view" },
+    main: { src: "/merchandise/products/performance-tee/front.webp", label: "Front", alt: "YouInSports Performance T-Shirt, front view" },
     gallery: [
       // …/performance-tee/back.webp
-      { src: null, label: "Back", alt: "YouInSports Performance T-Shirt, back view" },
+      { src: "/merchandise/products/performance-tee/back.webp", label: "Back", alt: "YouInSports Performance T-Shirt, back view" },
       // …/performance-tee/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the YouInSports Performance T-Shirt fabric and logo" },
+      { src: "/merchandise/products/performance-tee/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Performance T-Shirt fabric and logo" },
       // …/performance-tee/on-model.webp
-      { src: null, label: "On model", alt: "Athlete wearing the YouInSports Performance T-Shirt" },
+      { src: "/merchandise/products/performance-tee/on-model.webp", label: "On model", alt: "Athlete wearing the YouInSports Performance T-Shirt" },
     ],
   },
   "oversized-tee": {
     // public/merchandise/products/oversized-tee/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Oversized T-Shirt, front view" },
+    main: { src: "/merchandise/products/oversized-tee/front.webp", label: "Front", alt: "YouInSports Oversized T-Shirt, front view" },
     gallery: [
       // …/oversized-tee/back.webp
-      { src: null, label: "Back", alt: "YouInSports Oversized T-Shirt, back view" },
+      { src: "/merchandise/products/oversized-tee/back.webp", label: "Back", alt: "YouInSports Oversized T-Shirt, back view" },
       // …/oversized-tee/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the YouInSports Oversized T-Shirt logo" },
+      { src: "/merchandise/products/oversized-tee/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Oversized T-Shirt logo" },
       // …/oversized-tee/on-model.webp
-      { src: null, label: "On model", alt: "Person wearing the YouInSports Oversized T-Shirt" },
+      { src: "/merchandise/products/oversized-tee/on-model.webp", label: "On model", alt: "Person wearing the YouInSports Oversized T-Shirt" },
     ],
   },
   "training-hoodie": {
     // public/merchandise/products/training-hoodie/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Training Hoodie, front view" },
+    main: { src: "/merchandise/products/training-hoodie/front.webp", label: "Front", alt: "YouInSports Training Hoodie, front view" },
     gallery: [
       // …/training-hoodie/back.webp
-      { src: null, label: "Back", alt: "YouInSports Training Hoodie, back view" },
+      { src: "/merchandise/products/training-hoodie/back.webp", label: "Back", alt: "YouInSports Training Hoodie, back view" },
       // …/training-hoodie/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the YouInSports Training Hoodie hood and logo" },
+      { src: "/merchandise/products/training-hoodie/detail.webp", label: "Detail", alt: "Close-up of the logo on the YouInSports Training Hoodie" },
       // …/training-hoodie/on-model.webp
-      { src: null, label: "On model", alt: "Athlete wearing the YouInSports Training Hoodie" },
+      { src: "/merchandise/products/training-hoodie/on-model.webp", label: "On model", alt: "Athlete wearing the YouInSports Training Hoodie" },
     ],
   },
   "sports-cap": {
     // public/merchandise/products/sports-cap/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Sports Cap, front view" },
+    main: { src: "/merchandise/products/sports-cap/front.webp", label: "Front", alt: "YouInSports Sports Cap, front view" },
     gallery: [
       // …/sports-cap/side.webp
-      { src: null, label: "Side", alt: "YouInSports Sports Cap, side view" },
+      { src: "/merchandise/products/sports-cap/side.webp", label: "Side", alt: "YouInSports Sports Cap, side view" },
       // …/sports-cap/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the logo on the YouInSports Sports Cap" },
+      { src: "/merchandise/products/sports-cap/detail.webp", label: "Detail", alt: "Close-up of the logo on the YouInSports Sports Cap" },
     ],
   },
   "gym-bottle": {
     // public/merchandise/products/gym-bottle/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Gym Bottle, front view" },
+    main: { src: "/merchandise/products/gym-bottle/front.webp", label: "Front", alt: "YouInSports Gym Bottle, front view" },
     gallery: [
       // …/gym-bottle/side.webp
-      { src: null, label: "Side", alt: "YouInSports Gym Bottle, side view" },
+      { src: "/merchandise/products/gym-bottle/side.webp", label: "Side", alt: "YouInSports Gym Bottle, side view" },
       // …/gym-bottle/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the YouInSports Gym Bottle lid and logo" },
+      { src: "/merchandise/products/gym-bottle/detail.webp", label: "Detail", alt: "Close-up of the logo on the YouInSports Gym Bottle" },
     ],
   },
   "training-shorts": {
     // public/merchandise/products/training-shorts/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Training Shorts, front view" },
+    main: { src: "/merchandise/products/training-shorts/front.webp", label: "Front", alt: "YouInSports Training Shorts, front view" },
     gallery: [
       // …/training-shorts/back.webp
-      { src: null, label: "Back", alt: "YouInSports Training Shorts, back view" },
+      { src: "/merchandise/products/training-shorts/back.webp", label: "Back", alt: "YouInSports Training Shorts, back view" },
       // …/training-shorts/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the YouInSports Training Shorts waistband" },
+      { src: "/merchandise/products/training-shorts/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Training Shorts waistband" },
       // …/training-shorts/on-model.webp
-      { src: null, label: "On model", alt: "Athlete training in the YouInSports Training Shorts" },
+      { src: "/merchandise/products/training-shorts/on-model.webp", label: "On model", alt: "Athlete wearing the YouInSports Training Shorts" },
     ],
   },
   "sports-socks": {
     // public/merchandise/products/sports-socks/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Sports Socks" },
+    main: { src: "/merchandise/products/sports-socks/front.webp", label: "Front", alt: "YouInSports Sports Socks" },
     gallery: [
       // …/sports-socks/detail.webp
-      { src: null, label: "Detail", alt: "Close-up of the YouInSports Sports Socks logo" },
+      { src: "/merchandise/products/sports-socks/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Sports Socks logo" },
       // …/sports-socks/on-model.webp
-      { src: null, label: "On model", alt: "YouInSports Sports Socks worn with trainers" },
+      { src: "/merchandise/products/sports-socks/on-model.webp", label: "On model", alt: "Athlete wearing YouInSports Sports Socks" },
     ],
   },
   "gym-bag": {
     // public/merchandise/products/gym-bag/front.webp
-    main: { src: null, label: "Front", alt: "YouInSports Gym Bag, front view" },
+    main: { src: "/merchandise/products/gym-bag/front.webp", label: "Front", alt: "YouInSports Gym Bag, front view" },
     gallery: [
       // …/gym-bag/side.webp
-      { src: null, label: "Side", alt: "YouInSports Gym Bag, side view" },
+      { src: "/merchandise/products/gym-bag/side.webp", label: "Side", alt: "YouInSports Gym Bag, side view" },
       // …/gym-bag/inside.webp
-      { src: null, label: "Inside", alt: "Inside the YouInSports Gym Bag" },
-      // …/gym-bag/carried.webp
+      { src: "/merchandise/products/gym-bag/inside.webp", label: "Inside", alt: "Inside the YouInSports Gym Bag" },
+      // …/gym-bag/carried.webp — still a placeholder: the concept pack has no
+      // carried-bag shot (its carried.webp is the collection flat-lay).
       { src: null, label: "Carried", alt: "YouInSports Gym Bag carried over the shoulder" },
     ],
   },
@@ -126,24 +133,30 @@ export const PRODUCT_PHOTOS: Record<string, ProductPhotos> = {
  */
 export const CAMPAIGN_PHOTOS: Record<CampaignPhotoId, MerchPhoto> = {
   hero: {
-    src: null,
+    src: "/merchandise/campaign/hero.webp",
     label: "Campaign photograph",
-    alt: "Athletes wearing the YouInSports collection",
+    alt: "Athlete wearing the YouInSports Performance T-Shirt",
   },
   featured: {
-    src: null,
+    src: "/merchandise/campaign/featured.webp",
     label: "Collection photograph",
     alt: "The YouInSports essentials collection",
+    // A landscape flat-lay in a tall frame on desktop: frame the hoodie, cap
+    // and bottle rather than half of every piece.
+    position: "85% 50%",
   },
   campaign: {
-    src: null,
+    src: "/merchandise/campaign/campaign.webp",
     label: "Lifestyle campaign",
-    alt: "YouInSports athletes in training",
+    alt: "Three athletes wearing the YouInSports collection",
+    // The concept shot is 2:1 with heads near the top edge; the 21:9 frame
+    // crops vertically, so keep the top.
+    position: "50% 0%",
   },
   campaignDetail: {
-    src: null,
+    src: "/merchandise/campaign/detail.webp",
     label: "Detail shot",
-    alt: "Close-up of YouInSports merchandise",
+    alt: "Close-up of the YouInSports logo patch",
   },
 };
 
