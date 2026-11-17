@@ -613,6 +613,136 @@ body {
   );
 }
 
+/* -- Merchandise store ------------------------------------------------ */
+
+/* The store's own palette, from its brief: warm white and soft grey for the
+   page and the photographs, charcoal type, Midnight Navy for the few solid
+   brand surfaces, orange kept for the actions that matter. */
+:root {
+  --store-navy: #0c2b3d;
+  --store-orange: #f06b28;
+  --store-orange-hover: #f47c3e;
+}
+
+:root,
+[data-theme="dark"] {
+  /* Behind a product photograph while it loads (the photographs carry their
+     own studio grey, so the frame matches them in both themes). */
+  --store-photo: #d9d4d0;
+  /* The footer: a shade deeper than the navy panels so it closes the page. */
+  --store-footer: #061924;
+  /* A quiet alternate band (toolbar strips, the newsletter). */
+  --store-band: #06121b;
+  /* The plate behind the logo artwork: its navy "SPORTS" needs a light
+     ground on the night page. */
+  --logo-plate: #f7f7f5;
+}
+
+[data-theme="light"] {
+  --store-photo: #eceae6;
+  --store-footer: var(--store-navy);
+  --store-band: #efeeea;
+  /* By day the artwork sits straight on the page. */
+  --logo-plate: transparent;
+}
+
+/* In daylight the store wears the brief's palette instead of the site's
+   paper: Warm White #F7F7F5, Charcoal #17191C. Keyed to the root through
+   `:has()` so the bag drawer and quick view (portalled to <body>) match the
+   page behind them. Dark keeps the site's night palette unchanged. */
+:root[data-theme="light"]:has([data-store]) {
+  --color-void: #f7f7f5;
+  --color-bg: #fbfbfa;
+  --color-bg-elevated: #ffffff;
+  --color-text: #17191c;
+  --tint: #17191c;
+  /* 7.1:1 and 4.9:1 on warm white. */
+  --color-muted: #4f545a;
+  --color-faint: #676c73;
+  --color-border: rgb(23 25 28 / 0.1);
+  --color-border-strong: rgb(23 25 28 / 0.2);
+  --glass-border: rgb(23 25 28 / 0.09);
+  --surface-nav: rgb(247 247 245 / 0.9);
+  --surface-menu: rgb(247 247 245 / 0.98);
+  --surface-dialog: #ffffff;
+  --surface-popover: #ffffff;
+  --surface-scrim: rgb(23 25 28 / 0.3);
+}
+
+/* A Midnight Navy surface (the hero's copy panel, the community band, the
+   footer). Its ink is set here, so everything inside — buttons, links,
+   hairlines — reads its tokens as it would on any other surface. */
+.surface-navy {
+  background-color: var(--store-navy);
+  color-scheme: dark;
+  --color-void: var(--store-navy);
+  --color-bg: #0f3349;
+  --color-text: #f7f7f5;
+  /* 7.5:1 and 4.8:1 on the navy. */
+  --color-muted: #a9bccb;
+  --color-faint: #8aa1b3;
+  --tint: #ffffff;
+  --color-orange: #ff8a4c;
+  --color-orange-strong: #ff9c63;
+  --color-accent: #5aabef;
+  --color-accent-strong: #7cc0f5;
+  color: var(--color-text);
+}
+
+.surface-footer {
+  background-color: var(--store-footer);
+}
+
+/* The store hero's entrance, in CSS so it plays from the server's HTML
+   without waiting for the page's JavaScript. Each element's resting style
+   is its final state and the keyframes run from the start state, so with
+   reduced motion (`animation: none`) everything is simply in place. */
+@keyframes store-shutter {
+  from { transform: translateY(0); }
+  to { transform: translateY(-101%); }
+}
+
+@keyframes store-settle {
+  from { transform: scale(1.07); }
+  to { transform: scale(1); }
+}
+
+@keyframes store-rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes store-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.store-shutter {
+  transform: translateY(-101%);
+  animation: store-shutter 1.1s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+
+.store-settle {
+  animation: store-settle 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.store-rise {
+  animation: store-rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.store-fade-up {
+  animation: store-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-shutter,
+  .store-settle,
+  .store-rise,
+  .store-fade-up {
+    animation: none !important;
+  }
+}
+
 /* Display words set in the brand orange, lit from the top like stadium light. */
 .text-brand {
   background: var(--brand-text);

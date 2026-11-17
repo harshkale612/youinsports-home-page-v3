@@ -1,4 +1,4 @@
-import type { CampaignPhotoId, MerchPhoto, Product, ProductPhotos } from "@/types/merchandise";
+import type { CampaignPhotoId, CategoryTileId, MerchPhoto, Product, ProductPhotos } from "@/types/merchandise";
 
 /**
  * Every photograph in the merchandise store, in one place.
@@ -18,9 +18,10 @@ import type { CampaignPhotoId, MerchPhoto, Product, ProductPhotos } from "@/type
  *
  * Current photos are concept images from `assets/youinsports-merchandise-assets/`
  * (crops of one AI contact sheet, most under 750 px wide, with AI-drawn logo
- * patches), with the pack's blurred filler bands cut away. Treat them as
- * placeholders until a real shoot: replace a file under a new name (see the
- * README's "Replacing a photo later").
+ * patches), with the pack's blurred filler bands cut away. The `-v2` files are
+ * the same shots white-balanced to one studio grey so the grid reads as one
+ * shoot. Treat them all as placeholders until a real shoot: replace a file
+ * under a new name (see the README's "Replacing a photo later").
  */
 
 const PRODUCT_DIR = "/merchandise/products";
@@ -31,67 +32,67 @@ export const PHOTO_FOLDERS = { products: PRODUCT_DIR, campaign: CAMPAIGN_DIR } a
 
 export const PRODUCT_PHOTOS: Record<string, ProductPhotos> = {
   "performance-tee": {
-    // public/merchandise/products/performance-tee/front.webp
-    main: { src: "/merchandise/products/performance-tee/front.webp", label: "Front", alt: "YouInSports Performance T-Shirt, front view" },
+    // public/merchandise/products/performance-tee/front-v2.webp
+    main: { src: "/merchandise/products/performance-tee/front-v2.webp", label: "Front", alt: "YouInSports Performance T-Shirt, front view" },
     gallery: [
-      // …/performance-tee/back.webp
-      { src: "/merchandise/products/performance-tee/back.webp", label: "Back", alt: "YouInSports Performance T-Shirt, back view" },
+      // …/performance-tee/back-v2.webp
+      { src: "/merchandise/products/performance-tee/back-v2.webp", label: "Back", alt: "YouInSports Performance T-Shirt, back view" },
       // …/performance-tee/detail.webp
       { src: "/merchandise/products/performance-tee/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Performance T-Shirt fabric and logo" },
-      // …/performance-tee/on-model.webp
-      { src: "/merchandise/products/performance-tee/on-model.webp", label: "On model", alt: "Athlete wearing the YouInSports Performance T-Shirt" },
+      // …/performance-tee/on-model-v2.webp
+      { src: "/merchandise/products/performance-tee/on-model-v2.webp", label: "On model", alt: "Athlete wearing the YouInSports Performance T-Shirt" },
     ],
   },
   "oversized-tee": {
-    // public/merchandise/products/oversized-tee/front.webp
-    main: { src: "/merchandise/products/oversized-tee/front.webp", label: "Front", alt: "YouInSports Oversized T-Shirt, front view" },
+    // public/merchandise/products/oversized-tee/front-v2.webp
+    main: { src: "/merchandise/products/oversized-tee/front-v2.webp", label: "Front", alt: "YouInSports Oversized T-Shirt, front view" },
     gallery: [
-      // …/oversized-tee/back.webp
-      { src: "/merchandise/products/oversized-tee/back.webp", label: "Back", alt: "YouInSports Oversized T-Shirt, back view" },
+      // …/oversized-tee/back-v2.webp
+      { src: "/merchandise/products/oversized-tee/back-v2.webp", label: "Back", alt: "YouInSports Oversized T-Shirt, back view" },
       // …/oversized-tee/detail.webp
       { src: "/merchandise/products/oversized-tee/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Oversized T-Shirt logo" },
-      // …/oversized-tee/on-model.webp
-      { src: "/merchandise/products/oversized-tee/on-model.webp", label: "On model", alt: "Person wearing the YouInSports Oversized T-Shirt" },
+      // …/oversized-tee/on-model-v2.webp
+      { src: "/merchandise/products/oversized-tee/on-model-v2.webp", label: "On model", alt: "Person wearing the YouInSports Oversized T-Shirt" },
     ],
   },
   "training-hoodie": {
-    // public/merchandise/products/training-hoodie/front.webp
-    main: { src: "/merchandise/products/training-hoodie/front.webp", label: "Front", alt: "YouInSports Training Hoodie, front view" },
+    // public/merchandise/products/training-hoodie/front-v2.webp
+    main: { src: "/merchandise/products/training-hoodie/front-v2.webp", label: "Front", alt: "YouInSports Training Hoodie, front view" },
     gallery: [
-      // …/training-hoodie/back.webp
-      { src: "/merchandise/products/training-hoodie/back.webp", label: "Back", alt: "YouInSports Training Hoodie, back view" },
+      // …/training-hoodie/back-v2.webp
+      { src: "/merchandise/products/training-hoodie/back-v2.webp", label: "Back", alt: "YouInSports Training Hoodie, back view" },
       // …/training-hoodie/detail.webp
       { src: "/merchandise/products/training-hoodie/detail.webp", label: "Detail", alt: "Close-up of the logo on the YouInSports Training Hoodie" },
-      // …/training-hoodie/on-model.webp
-      { src: "/merchandise/products/training-hoodie/on-model.webp", label: "On model", alt: "Athlete wearing the YouInSports Training Hoodie" },
+      // …/training-hoodie/on-model-v2.webp
+      { src: "/merchandise/products/training-hoodie/on-model-v2.webp", label: "On model", alt: "Athlete wearing the YouInSports Training Hoodie" },
     ],
   },
   "sports-cap": {
-    // public/merchandise/products/sports-cap/front.webp
-    main: { src: "/merchandise/products/sports-cap/front.webp", label: "Front", alt: "YouInSports Sports Cap, front view" },
+    // public/merchandise/products/sports-cap/front-v2.webp
+    main: { src: "/merchandise/products/sports-cap/front-v2.webp", label: "Front", alt: "YouInSports Sports Cap, front view" },
     gallery: [
-      // …/sports-cap/side.webp
-      { src: "/merchandise/products/sports-cap/side.webp", label: "Side", alt: "YouInSports Sports Cap, side view" },
+      // …/sports-cap/side-v2.webp
+      { src: "/merchandise/products/sports-cap/side-v2.webp", label: "Side", alt: "YouInSports Sports Cap, side view" },
       // …/sports-cap/detail.webp
       { src: "/merchandise/products/sports-cap/detail.webp", label: "Detail", alt: "Close-up of the logo on the YouInSports Sports Cap" },
     ],
   },
   "gym-bottle": {
-    // public/merchandise/products/gym-bottle/front.webp
-    main: { src: "/merchandise/products/gym-bottle/front.webp", label: "Front", alt: "YouInSports Gym Bottle, front view" },
+    // public/merchandise/products/gym-bottle/front-v2.webp
+    main: { src: "/merchandise/products/gym-bottle/front-v2.webp", label: "Front", alt: "YouInSports Gym Bottle, front view" },
     gallery: [
-      // …/gym-bottle/side.webp
-      { src: "/merchandise/products/gym-bottle/side.webp", label: "Side", alt: "YouInSports Gym Bottle, side view" },
+      // …/gym-bottle/side-v2.webp
+      { src: "/merchandise/products/gym-bottle/side-v2.webp", label: "Side", alt: "YouInSports Gym Bottle, side view" },
       // …/gym-bottle/detail.webp
       { src: "/merchandise/products/gym-bottle/detail.webp", label: "Detail", alt: "Close-up of the logo on the YouInSports Gym Bottle" },
     ],
   },
   "training-shorts": {
-    // public/merchandise/products/training-shorts/front.webp
-    main: { src: "/merchandise/products/training-shorts/front.webp", label: "Front", alt: "YouInSports Training Shorts, front view" },
+    // public/merchandise/products/training-shorts/front-v2.webp
+    main: { src: "/merchandise/products/training-shorts/front-v2.webp", label: "Front", alt: "YouInSports Training Shorts, front view" },
     gallery: [
-      // …/training-shorts/back.webp
-      { src: "/merchandise/products/training-shorts/back.webp", label: "Back", alt: "YouInSports Training Shorts, back view" },
+      // …/training-shorts/back-v2.webp
+      { src: "/merchandise/products/training-shorts/back-v2.webp", label: "Back", alt: "YouInSports Training Shorts, back view" },
       // …/training-shorts/detail.webp
       { src: "/merchandise/products/training-shorts/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Training Shorts waistband" },
       // …/training-shorts/on-model.webp
@@ -99,8 +100,8 @@ export const PRODUCT_PHOTOS: Record<string, ProductPhotos> = {
     ],
   },
   "sports-socks": {
-    // public/merchandise/products/sports-socks/front.webp
-    main: { src: "/merchandise/products/sports-socks/front.webp", label: "Front", alt: "YouInSports Sports Socks" },
+    // public/merchandise/products/sports-socks/front-v2.webp
+    main: { src: "/merchandise/products/sports-socks/front-v2.webp", label: "Front", alt: "YouInSports Sports Socks" },
     gallery: [
       // …/sports-socks/detail.webp
       { src: "/merchandise/products/sports-socks/detail.webp", label: "Detail", alt: "Close-up of the YouInSports Sports Socks logo" },
@@ -109,11 +110,11 @@ export const PRODUCT_PHOTOS: Record<string, ProductPhotos> = {
     ],
   },
   "gym-bag": {
-    // public/merchandise/products/gym-bag/front.webp
-    main: { src: "/merchandise/products/gym-bag/front.webp", label: "Front", alt: "YouInSports Gym Bag, front view" },
+    // public/merchandise/products/gym-bag/front-v2.webp
+    main: { src: "/merchandise/products/gym-bag/front-v2.webp", label: "Front", alt: "YouInSports Gym Bag, front view" },
     gallery: [
-      // …/gym-bag/side.webp
-      { src: "/merchandise/products/gym-bag/side.webp", label: "Side", alt: "YouInSports Gym Bag, side view" },
+      // …/gym-bag/side-v2.webp
+      { src: "/merchandise/products/gym-bag/side-v2.webp", label: "Side", alt: "YouInSports Gym Bag, side view" },
       // …/gym-bag/inside.webp
       { src: "/merchandise/products/gym-bag/inside.webp", label: "Inside", alt: "Inside the YouInSports Gym Bag" },
       // …/gym-bag/carried.webp — still a placeholder: the concept pack has no
@@ -124,39 +125,81 @@ export const PRODUCT_PHOTOS: Record<string, ProductPhotos> = {
 };
 
 /**
- * The store's campaign photography.
+ * The store page's editorial photography.
  *
- * `hero`           public/merchandise/campaign/hero.webp       4:5 portrait, 1600 × 2000 px
- * `featured`       public/merchandise/campaign/featured.webp   4:5 portrait, 1600 × 2000 px
- * `campaign`       public/merchandise/campaign/campaign.webp   wide 21:9, 2520 × 1080 px (phones crop the centre to 4:5)
- * `campaignDetail` public/merchandise/campaign/detail.webp     square 1:1, 1200 × 1200 px
+ * `hero` + `heroSecondary`  The hero's pair of portraits, beside "Built for the game."
+ *                           Tall frames: 4:5 on phones, about 3:5 on desktop, so keep
+ *                           the athlete central. 1600 × 2000 px or larger.
+ * `campaign`                "Sport is more than a game." A full-width band: 21:9 on
+ *                           desktop, 16:9 on tablets, 4:5 on phones (centre crop).
+ *                           2880 × 1234 px or larger.
+ * `community`               "One community. Every sport." 4:5 portrait, 1600 × 2000 px.
+ *
+ * Today these are concept images. None was shot at these sizes: the hero
+ * pair reuses the sharpest athlete shots in the pack (the product galleries'
+ * on-model photos, about 600 px wide), the campaign band is 744 px wide and
+ * the community portrait 374 px, so they look soft on large screens. The
+ * brief's multi-sport campaign photography (football, cricket, basketball,
+ * running, training) doesn't exist yet; see the README.
  */
 export const CAMPAIGN_PHOTOS: Record<CampaignPhotoId, MerchPhoto> = {
   hero: {
-    src: "/merchandise/campaign/hero.webp",
-    label: "Campaign photograph",
+    // Shared with the Performance T-Shirt's gallery.
+    src: "/merchandise/products/performance-tee/on-model-v2.webp",
+    label: "Campaign portrait",
     alt: "Athlete wearing the YouInSports Performance T-Shirt",
+    product: "performance-tee",
   },
-  featured: {
-    src: "/merchandise/campaign/featured.webp",
-    label: "Collection photograph",
-    alt: "The YouInSports essentials collection",
-    // A landscape flat-lay in a tall frame on desktop: frame the hoodie, cap
-    // and bottle rather than half of every piece.
-    position: "85% 50%",
+  heroSecondary: {
+    // Shared with the Training Hoodie's gallery.
+    src: "/merchandise/products/training-hoodie/on-model-v2.webp",
+    label: "Campaign portrait",
+    alt: "Athlete wearing the YouInSports Training Hoodie",
+    product: "training-hoodie",
   },
   campaign: {
     src: "/merchandise/campaign/campaign.webp",
-    label: "Lifestyle campaign",
-    alt: "Three athletes wearing the YouInSports collection",
-    // The concept shot is 2:1 with heads near the top edge; the 21:9 frame
-    // crops vertically, so keep the top.
+    label: "Campaign photograph",
+    alt: "Three athletes wearing the YouInSports collection outdoors",
+    // The concept shot is 2:1 with heads near the top edge; wide frames crop
+    // it vertically, so keep the top.
     position: "50% 0%",
   },
-  campaignDetail: {
-    src: "/merchandise/campaign/detail.webp",
-    label: "Detail shot",
-    alt: "Close-up of the YouInSports logo patch",
+  community: {
+    src: "/merchandise/campaign/hero.webp",
+    label: "Community portrait",
+    alt: "Athlete in a YouInSports T-Shirt looking up at an open sky",
+    position: "50% 30%",
+  },
+};
+
+/**
+ * The "Shop by category" tiles (4:5 frames). Until there is lifestyle
+ * photography for each group, they reuse shots from the product galleries
+ * and the collection flat-lay.
+ */
+export const CATEGORY_PHOTOS: Record<CategoryTileId, MerchPhoto> = {
+  apparel: {
+    src: "/merchandise/products/oversized-tee/on-model-v2.webp",
+    label: "Apparel",
+    alt: "Athlete wearing the YouInSports Oversized T-Shirt",
+  },
+  training: {
+    src: "/merchandise/products/training-shorts/on-model.webp",
+    label: "Training",
+    alt: "Athlete wearing the YouInSports Training Shorts",
+  },
+  accessories: {
+    src: "/merchandise/products/sports-cap/side-v2.webp",
+    label: "Accessories",
+    alt: "The YouInSports Sports Cap",
+  },
+  all: {
+    src: "/merchandise/campaign/featured.webp",
+    label: "Sports Essentials",
+    alt: "The YouInSports collection laid out: sweatshirt, hoodie, shorts, cap and bottle",
+    // A landscape flat-lay in a portrait frame: keep the hoodie, cap and bottle.
+    position: "82% 50%",
   },
 };
 
@@ -178,4 +221,19 @@ export function getProductPhotos(product: Product, colorId?: string | null): Pro
 export function getProductGallery(product: Product, colorId?: string | null): MerchPhoto[] {
   const { main, gallery } = getProductPhotos(product, colorId);
   return [main, ...gallery];
+}
+
+/**
+ * The second look a product card cross-fades to on hover: the on-model shot
+ * when there is one, otherwise the next real view (back, side). Close-ups
+ * are skipped, and so is anything without a photograph yet, so the swap
+ * only ever shows a genuine alternate.
+ */
+export function getHoverPhoto(product: Product): MerchPhoto | null {
+  const shots = getProductPhotos(product).gallery.filter((photo) => photo.src);
+  return (
+    shots.find((photo) => photo.label === "On model") ??
+    shots.find((photo) => photo.label !== "Detail") ??
+    null
+  );
 }

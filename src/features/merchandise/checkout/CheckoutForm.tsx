@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AnimatePresence, motion } from "motion/react";
 import { CreditCard, Lock } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { StoreButton } from "@/features/merchandise/ui/StoreButton";
 import { EASE, FIELD, FIELD_ERROR, FIELD_OK, PANEL, TYPE } from "@/features/merchandise/ui/styles";
 import type { OrderAddress, OrderContact } from "@/features/merchandise/checkout/order";
 import { cn } from "@/lib/utils";
@@ -104,7 +104,7 @@ export function CheckoutForm({
     id: `checkout-${name}`,
     "aria-invalid": Boolean(errors[name]),
     "aria-describedby": errors[name] ? `checkout-${name}-error` : undefined,
-    className: cn(FIELD, "h-12 rounded-2xl!", errors[name] ? FIELD_ERROR : FIELD_OK),
+    className: cn(FIELD, "h-12", errors[name] ? FIELD_ERROR : FIELD_OK),
     ...register(name),
   });
 
@@ -158,7 +158,7 @@ export function CheckoutForm({
 
       <fieldset className="space-y-5">
         <Legend index="03">Payment</Legend>
-        <div className={cn(PANEL, "flex gap-4 rounded-2xl p-5 shadow-[var(--shadow-tile)] sm:p-6")}>
+        <div className={cn(PANEL, "flex gap-4 p-5 sm:p-6")}>
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-tint/10 text-faint">
             <CreditCard aria-hidden className="size-5" strokeWidth={1.6} />
           </span>
@@ -173,9 +173,9 @@ export function CheckoutForm({
       </fieldset>
 
       <div>
-        <Button type="submit" size="lg" disabled={isSubmitting} showArrow={!isSubmitting} className="h-14 w-full">
+        <StoreButton type="submit" size="lg" disabled={isSubmitting} showArrow={!isSubmitting} className="h-14 w-full">
           {isSubmitting ? "Placing demo order…" : "Place demo order"}
-        </Button>
+        </StoreButton>
         <p className="mt-3 flex items-center justify-center gap-2 text-center text-[0.76rem] text-faint">
           <Lock aria-hidden className="size-3.5" />
           Demo: nothing is charged, sent or stored.

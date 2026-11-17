@@ -1,11 +1,11 @@
 "use client";
 
 import { motion, MotionConfig } from "motion/react";
-import { SiteNav } from "@/components/navigation/SiteNav";
 import { Container } from "@/components/ui/Primitives";
-import { ButtonLink } from "@/components/ui/Button";
 import { SHOP_ALL_PATH, STORE_PATH } from "@/features/merchandise/lib/routes";
+import { StoreHeader } from "@/features/merchandise/nav/StoreHeader";
 import { LogoLabel } from "@/features/merchandise/ui/LogoLabel";
+import { StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
 import { REVEAL, TYPE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils";
 export function ProductNotFound() {
   return (
     <MotionConfig reducedMotion="user">
-      <SiteNav />
-      <main className="relative flex min-h-[78svh] items-center overflow-x-clip pt-32 pb-24">
+      <StoreHeader />
+      <main data-store className="relative flex min-h-[72svh] items-center overflow-x-clip py-24">
         <Container className="flex flex-col items-center text-center">
           <motion.div {...REVEAL}>
             <LogoLabel size="md" decorative />
@@ -23,7 +23,7 @@ export function ProductNotFound() {
             Merchandise · 404
           </motion.p>
           <motion.h1 {...REVEAL} transition={{ ...REVEAL.transition, delay: 0.12 }} className={cn(TYPE.section, "mt-5")}>
-            Not in the collection<span className="text-accent">.</span>
+            Not in the collection.
           </motion.h1>
           <motion.p
             {...REVEAL}
@@ -37,12 +37,12 @@ export function ProductNotFound() {
             transition={{ ...REVEAL.transition, delay: 0.24 }}
             className="mt-10 flex flex-col gap-3 sm:flex-row"
           >
-            <ButtonLink href={SHOP_ALL_PATH} size="lg" showArrow>
+            <StoreButtonLink href={SHOP_ALL_PATH} size="lg" variant="solid" showArrow>
               Shop all products
-            </ButtonLink>
-            <ButtonLink href={STORE_PATH} size="lg" variant="secondary">
+            </StoreButtonLink>
+            <StoreButtonLink href={STORE_PATH} size="lg" variant="outline">
               Back to the store
-            </ButtonLink>
+            </StoreButtonLink>
           </motion.div>
         </Container>
       </main>

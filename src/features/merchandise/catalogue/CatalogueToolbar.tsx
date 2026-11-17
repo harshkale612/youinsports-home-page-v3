@@ -3,33 +3,34 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { ChevronDown, Search, X } from "lucide-react";
-import type { CategoryFilter, SortId } from "@/types/merchandise";
-import { ALL_CATEGORIES, SORT_OPTIONS } from "@/features/merchandise/lib/catalog";
-import { CHOICE, TYPE } from "@/features/merchandise/ui/styles";
+import type { CategoryFilter, Colorway, SortId } from "@/types/merchandise";
+import { CATALOGUE_TABS, MAX_QUERY_LENGTH, SORT_OPTIONS } from "@/features/merchandise/lib/catalog";
+import { Swatch } from "@/features/merchandise/ui/VariantPickers";
+import { TYPE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
 /**
- * Category pills, blue when chosen like every other selection on the site,
- * each with its product count. On phones they become one swipeable row that
- * keeps the chosen pill in view, rather than wrapping into a block.
+ * The departments as text tabs, an underline gliding to the chosen one, each
+ * with how many products it would show. On phones they become one swipeable
+ * row that keeps the chosen tab in view.
  */
-export function CategoryFilters({
+export function DepartmentTabs({
   value,
   counts,
   onChange,
 }: {
   value: CategoryFilter;
-  counts: Record<CategoryFilter, number>;
+  counts: Partial<Record<CategoryFilter, number>>;
   onChange: (category: CategoryFilter) => void;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
 
-  // Bring the chosen pill into view inside the row (never scrolls the page).
+  // Bring the chosen tab into view inside the row (never scrolls the page).
   useEffect(() => {
     const row = rowRef.current;
-    const pill = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!row || !pill || row.scrollWidth <= row.clientWidth) return;
-    const left = pill.offsetLeft - (row.clientWidth - pill.offsetWidth) / 2;
+    const tab = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [value]);
 
@@ -37,42 +38,83 @@ export function CategoryFilters({
     <div
       ref={rowRef}
       role="group"
-      aria-label="Filter by category"
-      className={cn(
-        "hide-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 py-1 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0",
-        // Soft edges where the row scrolls under the gutters.
-        "[mask-image:linear-gradient(90deg,transparent,black_1.5rem,black_calc(100%-1.5rem),transparent)] lg:[mask-image:none]",
-      )}
+      aria-label="Filter by department"
+      className="hide-scrollbar -mx-6 flex gap-6 overflow-x-auto px-6 md:-mx-10 md:gap-8 md:px-10 lg:mx-0 lg:overflow-visible lg:px-0"
     >
-      {ALL_CATEGORIES.map((category) => {
-        const selected = category.id === value;
+      {CATALOGUE_TABS.map((tab) => {
+        const selected = tab.id === value;
         return (
           <button
-            key={category.id}
+            key={tab.id}
             type="button"
             aria-pressed={selected}
-            onClick={() => onChange(category.id)}
+            onClick={() => onChange(tab.id)}
             className={cn(
-              CHOICE.base,
-              "h-11 shrink-0 px-5 text-[0.74rem] tracking-[0.04em] whitespace-nowrap",
-              selected ? "border-accent-line text-fg" : CHOICE.idle,
+              "relative flex shrink-0 items-baseline gap-1.5 rounded-[2px]! pt-1 pb-4 font-display text-[0.95rem] font-medium whitespace-nowrap transition-colors duration-200",
+              selected ? "text-fg" : "text-muted hover:text-fg",
             )}
           >
+            {tab.label}
+            <span className="tabular text-[0.72rem] text-faint">{counts[tab.id] ?? 0}</span>
             {selected && (
               <motion.span
-                layoutId="catalogue-category"
+                layoutId="catalogue-tab"
                 aria-hidden
-                transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                className="absolute -inset-px -z-10 rounded-full bg-[image:var(--surface-choice-selected)] shadow-[var(--shadow-choice-selected)]"
+                transition={{ type: "spring", stiffness: 480, damping: 40 }}
+                className="absolute inset-x-0 -bottom-px h-0.5 bg-fg"
               />
             )}
-            {category.label}
-            <span className={cn("tabular text-[0.7rem]", selected ? "text-accent-strong" : "text-faint")}>
-              {counts[category.id]}
-            </span>
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Colour as a row of swatches; pick any number (a product shows when it comes
+ * in any of them). Each says how many products it would show; a colour with
+ * none under the current department and search is dimmed.
+ */
+export function ColorFilter({
+  colors,
+  value,
+  counts,
+  onToggle,
+}: {
+  colors: Colorway[];
+  value: string[];
+  counts: Record<string, number>;
+  onToggle: (colorId: string) => void;
+}) {
+  return (
+    <div role="group" aria-labelledby="catalogue-colour-label" className="flex min-w-0 items-center gap-4">
+      <span id="catalogue-colour-label" className={cn(TYPE.label, "shrink-0")}>
+        Colour
+      </span>
+      <div className="hide-scrollbar -my-1 flex min-w-0 gap-1.5 overflow-x-auto py-1 pl-0.5">
+        {colors.map((color) => {
+          const selected = value.includes(color.id);
+          const count = counts[color.id] ?? 0;
+          return (
+            <button
+              key={color.id}
+              type="button"
+              aria-pressed={selected}
+              aria-label={`${color.name}, ${count} ${count === 1 ? "product" : "products"}`}
+              title={color.name}
+              disabled={!selected && count === 0}
+              onClick={() => onToggle(color.id)}
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-full! border transition-[border-color,opacity] duration-200 disabled:opacity-30",
+                selected ? "border-fg" : "border-transparent hover:border-tint/35",
+              )}
+            >
+              <Swatch color={color} className="size-[1.375rem]" />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -94,7 +136,7 @@ export function SearchField({
       <label htmlFor="catalogue-search" className="sr-only">
         Search products
       </label>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-faint" />
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" strokeWidth={1.8} />
       <input
         ref={inputRef}
         id="catalogue-search"
@@ -107,13 +149,13 @@ export function SearchField({
             onChange("");
           }
         }}
-        placeholder="Search tees, hoodies, bottles…"
+        placeholder="Search the collection"
         autoComplete="off"
         enterKeyHint="search"
-        maxLength={80}
+        maxLength={MAX_QUERY_LENGTH}
         className={cn(
-          "h-11 w-full rounded-full! border border-[var(--glass-border)] bg-field pr-11 pl-11 text-[0.9rem] text-fg shadow-[var(--shadow-tile)] outline-none! transition-[border-color,box-shadow] duration-200 placeholder:text-faint",
-          "focus:border-accent focus:shadow-[0_0_0_4px_rgb(var(--accent-rgb)/0.18)] [&::-webkit-search-cancel-button]:hidden",
+          "h-11 w-full rounded-[4px]! border border-tint/20 bg-transparent pr-10 pl-10 text-[0.9rem] text-fg outline-none! transition-[border-color,box-shadow] duration-200 placeholder:text-faint hover:border-tint/40",
+          "focus:border-fg focus:shadow-[0_0_0_3px_rgb(var(--accent-rgb)/0.16)] [&::-webkit-search-cancel-button]:hidden",
         )}
       />
       {value && (
@@ -133,7 +175,7 @@ export function SearchField({
   );
 }
 
-/** A native select (the best one on phones), dressed to match the pills. */
+/** A native select (the best one on phones), dressed to match the field beside it. */
 export function SortSelect({
   value,
   onChange,
@@ -146,14 +188,14 @@ export function SortSelect({
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <label htmlFor="catalogue-sort" className={cn(TYPE.label, "shrink-0")}>
-        Sort by
+        Sort
       </label>
       <div className="relative min-w-0 flex-1">
         <select
           id="catalogue-sort"
           value={value}
           onChange={(event) => onChange(event.target.value as SortId)}
-          className="h-11 w-full cursor-pointer appearance-none rounded-full! border border-[var(--glass-border)] bg-field pr-10 pl-4 text-[0.85rem] text-fg shadow-[var(--shadow-tile)] outline-none! transition-[border-color,box-shadow] duration-200 hover:border-border-strong focus:border-accent focus:shadow-[0_0_0_4px_rgb(var(--accent-rgb)/0.18)]"
+          className="h-11 w-full cursor-pointer appearance-none rounded-[4px]! border border-tint/20 bg-transparent pr-10 pl-3.5 text-[0.88rem] text-fg outline-none! transition-[border-color,box-shadow] duration-200 hover:border-tint/40 focus:border-fg focus:shadow-[0_0_0_3px_rgb(var(--accent-rgb)/0.16)]"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.id} value={option.id}>
@@ -161,7 +203,7 @@ export function SortSelect({
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted" />
+        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
       </div>
     </div>
   );

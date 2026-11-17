@@ -9,8 +9,18 @@
 
 export type CategoryId = "t-shirts" | "hoodies" | "accessories" | "training-gear";
 
-/** "all" is the catalogue's own filter value; it is never stored on a product. */
-export type CategoryFilter = CategoryId | "all";
+/**
+ * The store's shopping groups (header, category tiles, collection tabs). Each
+ * is a set of categories, configured in `src/data/merchandise/collections.ts`.
+ */
+export type ShopGroupId = "apparel" | "training" | "accessories";
+
+/**
+ * What the collection is filtered to: everything, one shopping group, or one
+ * category. "all" and the group ids are the catalogue's own values; single
+ * categories still work for older links such as `?category=hoodies`.
+ */
+export type CategoryFilter = "all" | ShopGroupId | CategoryId;
 
 export type Category = {
   id: CategoryId;
@@ -82,6 +92,8 @@ export type MerchPhoto = {
   label: string;
   /** CSS `object-position` for the crop, e.g. "50% 30%". Defaults to centre. */
   position?: string;
+  /** The product this photograph shows (its slug), for a shoppable caption on editorial shots. */
+  product?: string;
 };
 
 export type ProductPhotos = {
@@ -96,12 +108,21 @@ export type ProductPhotos = {
   byColor?: Record<string, MerchPhoto>;
 };
 
-export type CampaignPhotoId = "hero" | "featured" | "campaign" | "campaignDetail";
+/**
+ * The store page's editorial photographs: the hero pair, the campaign band
+ * and the community section. See `CAMPAIGN_PHOTOS` in `photos.ts`.
+ */
+export type CampaignPhotoId = "hero" | "heroSecondary" | "campaign" | "community";
+
+/** The four "Shop by category" tiles: the three shopping groups and the full range. */
+export type CategoryTileId = ShopGroupId | "all";
 
 export type SortId = "featured" | "newest" | "price-asc" | "price-desc";
 
 export type CatalogueQuery = {
   category: CategoryFilter;
+  /** Colourway ids; a product matches when it comes in any of them. Empty = any colour. */
+  colors: string[];
   query: string;
   sort: SortId;
 };

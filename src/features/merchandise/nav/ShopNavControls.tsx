@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, ShoppingBag } from "lucide-react";
 import { STORE_PATH, WISHLIST_PATH } from "@/features/merchandise/lib/routes";
+import { LazyShopOverlays } from "@/features/merchandise/overlays/LazyShopOverlays";
 import { EASE } from "@/features/merchandise/ui/styles";
 import { useCartCount } from "@/stores/cartStore";
 import { useWishlistCount } from "@/stores/wishlistStore";
@@ -14,16 +14,6 @@ import { useShopUi } from "@/stores/shopUiStore";
 import { hydrateShopStores } from "@/stores/shopHydration";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-
-/**
- * The bag drawer, quick view and the store's live region. Client-only and
- * loaded after the page is interactive, so pages that never open the bag
- * don't wait for it.
- */
-const ShopOverlays = dynamic(
-  () => import("@/features/merchandise/overlays/ShopOverlays").then((mod) => mod.ShopOverlays),
-  { ssr: false },
-);
 
 const CONTROL =
   "relative flex size-9 shrink-0 items-center justify-center rounded-full! border border-tint/10 text-muted transition-colors duration-300 hover:border-accent/60 hover:text-fg";
@@ -94,7 +84,7 @@ export function ShopNavControls() {
         )}
       </AnimatePresence>
 
-      <ShopOverlays />
+      <LazyShopOverlays />
     </>
   );
 }

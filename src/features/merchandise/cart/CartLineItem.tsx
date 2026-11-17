@@ -43,8 +43,8 @@ export function CartLineItem({
       className="relative flex gap-4 border-b border-tint/[0.07] py-5 last:border-0"
     >
       {/* The photo repeats the name's link for pointer users; one stop for keyboards. */}
-      <Link href={href} onClick={onNavigate} tabIndex={-1} aria-hidden className="shrink-0 rounded-xl!">
-        <MerchImage photo={main} placeholder="xs" sizes="80px" className="aspect-[4/5] w-20 rounded-xl" />
+      <Link href={href} onClick={onNavigate} tabIndex={-1} aria-hidden className="shrink-0 rounded-[2px]!">
+        <MerchImage photo={main} placeholder="xs" sizes="80px" className="aspect-[4/5] w-20" />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -55,13 +55,13 @@ export function CartLineItem({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0, 1, 1, 0] }}
                 transition={{ duration: 4.5, times: [0, 0.08, 0.85, 1] }}
-                className="mb-1.5 inline-flex rounded-full bg-orange-soft px-2 py-0.5 font-display text-[0.55rem] font-semibold tracking-[0.18em] text-orange-strong uppercase"
+                className="mb-1.5 inline-flex rounded-[3px] bg-orange-soft px-2 py-0.5 font-display text-[0.55rem] font-semibold tracking-[0.18em] text-orange-strong uppercase"
               >
                 Just added
               </motion.span>
             )}
             <h3 className="font-display text-[0.95rem] leading-snug font-semibold tracking-[-0.01em] text-fg">
-              <Link href={href} onClick={onNavigate} className="rounded-sm! transition-colors hover:text-orange-strong">
+              <Link href={href} onClick={onNavigate} className="rounded-[2px]! transition-colors hover:text-muted">
                 {product.shortName}
               </Link>
             </h3>
@@ -85,7 +85,7 @@ export function CartLineItem({
             type="button"
             onClick={onRemove}
             aria-label={`Remove ${product.shortName}, ${variant}`}
-            className="rounded-full! px-2 py-1 text-[0.78rem] text-muted underline decoration-tint/25 underline-offset-4 transition-colors hover:text-fg hover:decoration-orange"
+            className="rounded-[2px]! px-2 py-1 text-[0.78rem] text-muted underline decoration-tint/25 underline-offset-4 transition-colors hover:text-fg hover:decoration-fg"
           >
             Remove
           </button>

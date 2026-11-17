@@ -46,7 +46,7 @@ export function OrderSummary({ className, headingId = "order-summary-title" }: {
                 photo={getProductPhotos(product, line.colorId).main}
                 placeholder="xs"
                 sizes="56px"
-                className="aspect-[4/5] w-14 rounded-xl"
+                className="aspect-[4/5] w-14"
               />
               <span className="tabular absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-fg px-1 font-display text-[0.62rem] font-bold text-void">
                 <span className="sr-only">Quantity </span>

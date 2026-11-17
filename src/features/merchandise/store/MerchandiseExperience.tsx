@@ -2,10 +2,11 @@
 
 import { useEffect } from "react";
 import { MotionConfig } from "motion/react";
-import { SiteNav } from "@/components/navigation/SiteNav";
+import { StoreHeader } from "@/features/merchandise/nav/StoreHeader";
 import { StoreHero } from "@/features/merchandise/store/StoreHero";
-import { BrandIntro } from "@/features/merchandise/store/BrandIntro";
-import { FeaturedCollection } from "@/features/merchandise/store/FeaturedCollection";
+import { BrandStatement } from "@/features/merchandise/store/BrandStatement";
+import { ShopByCategory } from "@/features/merchandise/store/ShopByCategory";
+import { BestSellers } from "@/features/merchandise/store/BestSellers";
 import { CampaignSection } from "@/features/merchandise/store/CampaignSection";
 import { ShopAll } from "@/features/merchandise/catalogue/ShopAll";
 import { CommunitySection } from "@/features/merchandise/store/CommunitySection";
@@ -13,11 +14,15 @@ import { NewsletterSection } from "@/features/merchandise/store/NewsletterSectio
 import { trackEvent } from "@/lib/analytics";
 
 /**
- * The merchandise store: the campaign up top, the featured essentials, the
- * full collection with its filters, then the community the kit belongs to.
+ * The merchandise store, product first: the campaign hero, one line of
+ * intent, the departments, the best sellers rail, the campaign band, the
+ * complete collection with its filters, the community it belongs to, and
+ * the newsletter. The store footer follows (rendered by the page).
  *
- * `reducedMotion="user"` hands every entrance on the page to the OS setting —
- * with reduced motion on, things fade in where they are instead of travelling.
+ * `data-store` gives every store page the store's daylight palette (see
+ * "Merchandise store" in `globals.css`). `reducedMotion="user"` hands every
+ * entrance on the page to the OS setting: with reduced motion on, things
+ * appear where they are instead of travelling.
  */
 export function MerchandiseExperience() {
   useEffect(() => {
@@ -26,12 +31,13 @@ export function MerchandiseExperience() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SiteNav />
+      <StoreHeader />
 
-      <main className="relative overflow-x-clip">
+      <main data-store className="relative overflow-x-clip">
         <StoreHero />
-        <BrandIntro />
-        <FeaturedCollection />
+        <BrandStatement />
+        <ShopByCategory />
+        <BestSellers />
         <CampaignSection />
         <ShopAll />
         <CommunitySection />

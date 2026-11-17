@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Footer } from "@/components/navigation/Footer";
+import { StoreFooter } from "@/features/merchandise/nav/StoreFooter";
 import { PRODUCTS, getProduct } from "@/data/merchandise/products";
 import { getProductPhotos } from "@/data/merchandise/photos";
 import { productPath } from "@/features/merchandise/lib/routes";
@@ -42,7 +42,7 @@ export default async function ProductPage(props: PageProps<"/merchandise/product
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd(product)) }} />
       <ProductExperience slug={product.slug} />
-      <Footer />
+      <StoreFooter />
     </>
   );
 }

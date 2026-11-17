@@ -11,20 +11,33 @@ type MerchImageProps = {
   /** Responsive `sizes` for next/image — how wide the slot renders. */
   sizes: string;
   /**
-   * The frame: aspect ratio, radius, width. The slot keeps this size whether
-   * it shows a photo or the placeholder, so nothing shifts when photos land.
+   * The frame: aspect ratio, width. The slot keeps this size whether it
+   * shows a photo or the placeholder, so nothing shifts when photos land.
    */
   className?: string;
   /** Applied to the layer holding the photo/placeholder, e.g. a hover zoom. */
   mediaClassName?: string;
   placeholder?: PlaceholderSize;
-  /** Ratio note on `lg` placeholders, e.g. "4:5". */
+  /** Ratio note for large placeholders, e.g. "4:5". */
   ratio?: string;
   /**
+   * `cover` fills the frame (campaign and on-model photography). `contain`
+   * shows the whole picture on the studio grey, for isolated product shots
+   * that don't share the frame's shape.
+   */
+  fit?: "cover" | "contain";
+  /**
    * For the one above-the-fold image that is the page's largest paint: loads
-   * eagerly at high priority (Next 16 recommends this over `preload`).
+   * eagerly at high priority (Next 16 recommends this over `preload`), and
+   * paints the moment it arrives instead of fading in once React is running.
    */
   priority?: boolean;
+  /**
+   * Loads straight away at normal priority: for a small image that shares a
+   * file with the page's priority image (a gallery's first thumbnail), so it
+   * doesn't wait for scrolling but doesn't compete for bandwidth either.
+   */
+  eager?: boolean;
   children?: React.ReactNode;
 };
 
@@ -49,22 +62,24 @@ function MerchImageFrame({
   mediaClassName,
   placeholder = "md",
   ratio,
+  fit = "cover",
   priority = false,
+  eager = false,
   children,
 }: MerchImageProps) {
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
   const showPhoto = Boolean(photo.src) && status !== "failed";
 
   return (
-    <div className={cn("relative isolate overflow-hidden", className)}>
+    <div className={cn("relative isolate overflow-hidden bg-[var(--store-photo)]", className)}>
       <div className={cn("absolute inset-0", mediaClassName)}>
         <PhotoPlaceholder
           label={photo.label}
           size={placeholder}
           ratio={ratio}
-          // Behind a loaded photo only the backdrop is kept, in case the
-          // photo has transparent edges.
-          hideContent={showPhoto && status === "loaded"}
+          // While a photo is on its way (or behind a loaded one) only the
+          // grey shows: the caption is for slots with no photo at all.
+          hideContent={showPhoto}
         />
         {showPhoto && photo.src && (
           <Image
@@ -72,14 +87,15 @@ function MerchImageFrame({
             alt={photo.alt}
             fill
             sizes={sizes}
-            loading={priority ? "eager" : "lazy"}
+            loading={priority || eager ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             onLoad={() => setStatus("loaded")}
             onError={() => setStatus("failed")}
             style={photo.position ? { objectPosition: photo.position } : undefined}
             className={cn(
-              "object-cover transition-opacity duration-700 ease-out",
-              status === "loaded" ? "opacity-100" : "opacity-0",
+              fit === "contain" ? "object-contain" : "object-cover",
+              !priority && "transition-opacity duration-500 ease-out",
+              !priority && (status === "loaded" ? "opacity-100" : "opacity-0"),
             )}
           />
         )}

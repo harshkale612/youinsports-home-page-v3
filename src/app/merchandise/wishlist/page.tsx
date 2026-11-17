@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Footer } from "@/components/navigation/Footer";
+import { StoreFooter } from "@/features/merchandise/nav/StoreFooter";
 import { WishlistExperience } from "@/features/merchandise/wishlist/WishlistExperience";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export default function WishlistPage() {
   return (
     <>
       <WishlistExperience />
-      <Footer />
+      <StoreFooter />
     </>
   );
 }

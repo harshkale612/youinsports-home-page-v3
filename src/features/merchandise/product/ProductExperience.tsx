@@ -4,11 +4,11 @@ import { useEffect, useRef } from "react";
 import { MotionConfig } from "motion/react";
 import type { Product } from "@/types/merchandise";
 import { getProduct } from "@/data/merchandise/products";
-import { SiteNav } from "@/components/navigation/SiteNav";
 import { Container } from "@/components/ui/Primitives";
 import { categoryLabel } from "@/features/merchandise/lib/catalog";
 import { STORE_PATH, categoryPath } from "@/features/merchandise/lib/routes";
 import { usePurchase } from "@/features/merchandise/hooks/usePurchase";
+import { StoreHeader } from "@/features/merchandise/nav/StoreHeader";
 import { Breadcrumbs } from "@/features/merchandise/ui/Breadcrumbs";
 import { ProductGallery } from "@/features/merchandise/product/ProductGallery";
 import { PurchasePanel } from "@/features/merchandise/product/PurchasePanel";
@@ -42,9 +42,9 @@ function ProductView({ product }: { product: Product }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SiteNav />
+      <StoreHeader />
 
-      <main className="relative overflow-x-clip pt-28 md:pt-32">
+      <main data-store className="relative overflow-x-clip pt-5 md:pt-7">
         <Container>
           <Breadcrumbs
             items={[
@@ -54,7 +54,7 @@ function ProductView({ product }: { product: Product }) {
             ]}
           />
 
-          <div className="mt-8 grid gap-10 md:mt-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+          <div className="mt-5 grid gap-10 md:mt-7 lg:grid-cols-12 lg:gap-12 xl:gap-16">
             {/* Keyed by colour: a new colour starts the gallery from its cover. */}
             <ProductGallery
               key={purchase.colorId}

@@ -6,7 +6,7 @@ import type { Product } from "@/types/merchandise";
 import { getProductPhotos } from "@/data/merchandise/photos";
 import { formatPrice, variantLabel } from "@/features/merchandise/lib/catalog";
 import type { Purchase } from "@/features/merchandise/hooks/usePurchase";
-import { Button } from "@/components/ui/Button";
+import { StoreButton } from "@/features/merchandise/ui/StoreButton";
 import { MerchImage } from "@/features/merchandise/ui/MerchImage";
 import { EASE } from "@/features/merchandise/ui/styles";
 
@@ -73,19 +73,19 @@ export function StickyAddBar({
           animate={{ y: 0 }}
           exit={{ y: "110%" }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--glass-border)] bg-nav px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[var(--shadow-popover)] backdrop-blur-xl lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-tint/10 bg-nav px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
         >
           <div className="mx-auto flex max-w-2xl items-center gap-3">
-            <MerchImage photo={main} placeholder="xs" sizes="44px" className="aspect-[4/5] w-11 shrink-0 rounded-lg" />
+            <MerchImage photo={main} placeholder="xs" sizes="44px" className="aspect-[4/5] w-11 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-[0.9rem] font-semibold text-fg">{product.shortName}</p>
               <p className="tabular truncate text-[0.76rem] text-muted">
                 {formatPrice(product.price)} · {variant}
               </p>
             </div>
-            <Button size="md" className="shrink-0" onClick={() => purchase.submit("sticky-bar")}>
+            <StoreButton size="md" onClick={() => purchase.submit("sticky-bar")}>
               Add to bag
-            </Button>
+            </StoreButton>
           </div>
         </motion.div>
       )}

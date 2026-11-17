@@ -37,7 +37,7 @@ export function SizeGuideDialog({
           <DialogCloseButton onClick={onClose} label="Close size guide" />
         </div>
 
-        <div className="mt-7 overflow-x-auto rounded-2xl border border-tint/[0.08]">
+        <div className="mt-7 overflow-x-auto rounded-[4px] border border-tint/10">
           <table className="w-full min-w-[20rem] text-left text-[0.9rem]">
             <caption className="sr-only">
               Indicative measurements for the {product.shortName}
@@ -77,13 +77,13 @@ export function SizeGuideDialog({
         <ul className="mt-3 space-y-2 text-[0.9rem] leading-relaxed text-muted">
           {chart.howToMeasure.map((line) => (
             <li key={line} className="flex gap-3">
-              <span aria-hidden className="mt-2.5 size-1 shrink-0 rounded-full bg-orange" />
+              <span aria-hidden className="mt-2.5 size-1 shrink-0 rounded-full bg-[var(--store-orange)]" />
               {line}
             </li>
           ))}
         </ul>
 
-        <p className="mt-8 rounded-2xl border border-dashed border-tint/[0.12] px-5 py-4 text-[0.82rem] leading-relaxed text-faint">
+        <p className="mt-8 border-t border-tint/10 pt-5 text-[0.82rem] leading-relaxed text-faint">
           Indicative measurements — the final size chart will be confirmed before launch.
         </p>
       </div>

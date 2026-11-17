@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
-import { EASE, ICON_BUTTON } from "@/features/merchandise/ui/styles";
+import { BAR_ICON, EASE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,11 +14,12 @@ import { cn } from "@/lib/utils";
  * whatever opened it when it closes.
  *
  * `drawer` slides in from the right edge; `modal` rises as a bottom sheet on
- * phones and settles in the centre from `sm` up. Mounted only while open, so
- * each opening starts fresh.
+ * phones and settles in the centre from `sm` up; `top` drops down from the
+ * top edge across the full width (the store's search). Mounted only while
+ * open, so each opening starts fresh.
  */
 
-type DialogVariant = "drawer" | "modal";
+type DialogVariant = "drawer" | "modal" | "top";
 
 type ShopDialogProps = {
   open: boolean;
@@ -85,7 +86,13 @@ function DialogFrame({ onDismiss, labelledBy, describedBy, variant = "modal", cl
           animate: { x: 0, transition: { duration: 0.5, ease: EASE } },
           exit: { x: "100%", transition: { duration: 0.32, ease: [0.4, 0, 1, 1] as const } },
         }
-      : wide
+      : variant === "top"
+        ? {
+            initial: { y: "-100%" },
+            animate: { y: 0, transition: { duration: 0.5, ease: EASE } },
+            exit: { y: "-100%", transition: { duration: 0.3, ease: [0.4, 0, 1, 1] as const } },
+          }
+        : wide
         ? {
             initial: { opacity: 0, y: 18, scale: 0.97 },
             animate: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, ease: EASE } },
@@ -120,7 +127,11 @@ function DialogFrame({ onDismiss, labelledBy, describedBy, variant = "modal", cl
       <div
         className={cn(
           "pointer-events-none absolute inset-0 flex",
-          variant === "drawer" ? "justify-end" : "items-end justify-center sm:items-center sm:p-6",
+          variant === "drawer"
+            ? "justify-end"
+            : variant === "top"
+              ? "items-start justify-center"
+              : "items-end justify-center sm:items-center sm:p-6",
         )}
       >
         <motion.div
@@ -128,8 +139,10 @@ function DialogFrame({ onDismiss, labelledBy, describedBy, variant = "modal", cl
           className={cn(
             "pointer-events-auto relative flex flex-col overflow-hidden border-[var(--glass-border)] bg-dialog shadow-[var(--shadow-dialog)]",
             variant === "drawer"
-              ? "h-full w-full max-w-[30rem] border-l"
-              : "max-h-[92dvh] w-full rounded-t-[1.75rem] border-t sm:max-h-[min(88dvh,52rem)] sm:max-w-3xl sm:rounded-[1.75rem] sm:border",
+              ? "h-full w-full max-w-[28rem] border-l"
+              : variant === "top"
+                ? "max-h-[88dvh] w-full border-b"
+                : "max-h-[92dvh] w-full rounded-t-[12px] border-t sm:max-h-[min(88dvh,52rem)] sm:max-w-3xl sm:rounded-[8px] sm:border",
             className,
           )}
         >
@@ -144,7 +157,7 @@ function DialogFrame({ onDismiss, labelledBy, describedBy, variant = "modal", cl
 /** The dialog's close control, labelled for screen readers. */
 export function DialogCloseButton({ onClick, label = "Close", className }: { onClick: () => void; label?: string; className?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className={cn(ICON_BUTTON, "size-9", className)}>
+    <button type="button" onClick={onClick} aria-label={label} className={cn(BAR_ICON, className)}>
       <X className="size-4" aria-hidden />
     </button>
   );

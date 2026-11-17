@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { PRIMARY_LINKS as LINKS, isSectionActive } from "@/components/navigation/links";
 import { Wordmark } from "@/components/ui/Primitives";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ShopNavControls } from "@/features/merchandise/nav/ShopNavControls";
@@ -11,15 +12,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const ease = [0.16, 1, 0.3, 1] as const;
-
-const LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Products", href: "/products" },
-  { label: "Merchandise", href: "/merchandise" },
-  { label: "YouInSports Foundation", href: "/foundation" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
-];
 
 /**
  * The site-wide bar.
@@ -68,7 +60,7 @@ export function SiteNav({
   }, [menuOpen]);
 
   function isActive(href: string) {
-    return href === "/" ? pathname === "/" : pathname.startsWith(href);
+    return isSectionActive(pathname, href);
   }
 
   return (

@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Eye, Plus, ShoppingBag } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { Product } from "@/types/merchandise";
-import { getProductPhotos } from "@/data/merchandise/photos";
-import { categoryLabel, formatPrice } from "@/features/merchandise/lib/catalog";
+import { getColor } from "@/data/merchandise/products";
+import { getHoverPhoto, getProductPhotos } from "@/data/merchandise/photos";
+import { formatPrice } from "@/features/merchandise/lib/catalog";
 import { productPath } from "@/features/merchandise/lib/routes";
 import { useAddToCart } from "@/features/merchandise/hooks/useShopActions";
 import { useShopUi } from "@/stores/shopUiStore";
@@ -15,95 +18,127 @@ import { SwatchDots } from "@/features/merchandise/ui/VariantPickers";
 import { CARD_IMAGE_SIZES, TYPE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
-const BADGE_TONE: Record<NonNullable<Product["badge"]>, string> = {
-  New: "text-orange-strong",
-  Essential: "text-accent-strong",
-};
+/** The quick-add tray sits on the photograph, whose grey is the same in both themes. */
+const TRAY_BUTTON =
+  "flex h-9 items-center justify-center rounded-[3px]! font-display text-[0.7rem] font-semibold text-[#17191c] transition-colors duration-200 hover:bg-[#17191c] hover:text-[#f7f7f5]";
 
 /**
- * A product in a grid: photo, name, category, colours and price.
+ * A product in a grid or rail: photograph, name, price and colours.
  *
  * The whole card is one link to the product page (the name's link stretches
- * over it), with the heart and the quick actions sitting above it as their
- * own buttons. With a mouse, hovering lifts the photo a touch and slides the
- * quick actions up; on touch screens a small "+" stays visible instead.
+ * over it); the heart and the quick-add controls sit above it as their own
+ * buttons. With a mouse, hovering eases the photo in a touch, cross-fades to
+ * the product's other genuine view (on model, back or side) and raises a
+ * quick-add tray: one tap on a size puts it in the bag. Touch screens get a
+ * small "+" that opens quick view instead.
+ *
+ * `colorId` is the colour the shopper is browsing (the collection's colour
+ * filter): quick add uses it and its swatch is marked.
  */
 export function ProductCard({
   product,
   sizes = CARD_IMAGE_SIZES,
   headingLevel = "h3",
   source = "grid",
+  colorId = null,
   className,
 }: {
   product: Product;
   sizes?: string;
   headingLevel?: "h2" | "h3" | "h4";
-  /** Where the card is, for analytics ("featured", "grid", "related"…). */
+  /** Where the card is, for analytics ("best-sellers", "grid", "related"…). */
   source?: string;
+  colorId?: string | null;
   className?: string;
 }) {
   const Heading = headingLevel;
-  const { main } = getProductPhotos(product);
+  const color = getColor(product, colorId);
+  const { main } = getProductPhotos(product, color.id);
+  const hover = getHoverPhoto(product);
+  // The second photo loads on the first hover, so phones never fetch it.
+  const [hoverReady, setHoverReady] = useState(false);
   const openQuickView = useShopUi((state) => state.openQuickView);
   const addToCart = useAddToCart();
-  const oneSize = !product.sizes;
 
   function quickView() {
     openQuickView(product.slug);
     trackEvent("merch_quick_view_opened", { slug: product.slug, source });
   }
 
+  function quickAdd(size: string | null) {
+    addToCart(product, { colorId: color.id, size, source: `${source}-quick-add` });
+  }
+
   return (
     <article
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHoverReady(true);
+      }}
       className={cn(
-        "group/card relative flex flex-col rounded-2xl",
+        "group/card relative flex flex-col",
         // The card's single focus ring, drawn when its link has keyboard focus.
         "has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent",
         className,
       )}
     >
-      {/* Not a stacking context, so the buttons' z-10 lifts them above the
+      {/* Not a stacking context, so the controls' z-10 lifts them above the
           name link's stretched ::after (z-0), which covers the whole card. */}
       <div className="relative">
-        <MerchImage
-          photo={main}
-          sizes={sizes}
-          className="aspect-[4/5] rounded-2xl"
-          mediaClassName="transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.035]"
-        />
-
-        {product.badge && (
-          <span
-            className={cn(
-              "pointer-events-none absolute top-3 left-3 z-10 rounded-full border border-tint/10 bg-pill px-2.5 py-1 font-display text-[0.56rem] font-semibold tracking-[0.2em] uppercase shadow-[var(--shadow-float)] backdrop-blur-md",
-              BADGE_TONE[product.badge],
+        <div className="relative aspect-[4/5] overflow-hidden bg-[var(--store-photo)]">
+          <div className="absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.03]">
+            <MerchImage photo={main} sizes={sizes} className="absolute inset-0" />
+            {hover?.src && hoverReady && (
+              <Image
+                src={hover.src}
+                alt=""
+                aria-hidden
+                fill
+                sizes={sizes}
+                style={hover.position ? { objectPosition: hover.position } : undefined}
+                className="object-cover opacity-0 transition-opacity duration-500 ease-out group-hover/card:opacity-100"
+              />
             )}
-          >
-            {product.badge}
-          </span>
-        )}
+          </div>
+        </div>
 
-        <WishlistButton product={product} source={source} size="sm" className="absolute top-3 right-3 z-10" />
+        <WishlistButton product={product} colorId={color.id} source={source} appearance="bare" className="absolute top-1.5 right-1.5 z-10" />
 
-        {/* Quick actions: slide up on hover / keyboard focus where there is a mouse. */}
-        <div className="absolute inset-x-3 bottom-3 z-10 hidden gap-2 [@media(hover:hover)]:flex [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-[opacity,translate] [@media(hover:hover)]:duration-500 [@media(hover:hover)]:ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-focus-within/card:translate-y-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100">
-          <button
-            type="button"
-            onClick={quickView}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full! border border-tint/10 bg-control font-display text-[0.64rem] font-semibold tracking-[0.16em] text-fg uppercase shadow-[var(--shadow-float)] backdrop-blur-md transition-colors duration-300 hover:border-accent/60"
-          >
-            <Eye className="size-3.5" aria-hidden />
-            Quick view
-            <span className="sr-only">: {product.shortName}</span>
-          </button>
-          {oneSize && (
+        {/* Quick add, where there is a mouse: rises on hover or keyboard focus. */}
+        <div
+          className={cn(
+            "absolute inset-x-2 bottom-2 z-10 hidden rounded-[4px] bg-[#f7f7f5]/95 p-1.5 shadow-[0_8px_24px_-12px_rgb(23_25_28/0.35)] backdrop-blur-md",
+            "translate-y-2 opacity-0 transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "group-focus-within/card:translate-y-0 group-focus-within/card:opacity-100 group-hover/card:translate-y-0 group-hover/card:opacity-100",
+            "[@media(hover:hover)]:block",
+          )}
+        >
+          {product.sizes ? (
+            <div role="group" aria-label={`Quick add ${product.shortName} in ${color.name}: choose a size`}>
+              <p aria-hidden className="truncate px-1.5 pt-0.5 pb-1.5 font-display text-[0.6rem] font-semibold tracking-[0.16em] text-[#4f545a] uppercase">
+                Quick add · {color.name}
+              </p>
+              <div className="grid gap-0.5" style={{ gridTemplateColumns: `repeat(${product.sizes.length}, minmax(0, 1fr))` }}>
+                {product.sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => quickAdd(size)}
+                    aria-label={`Add ${product.shortName}, ${color.name}, size ${size} to bag`}
+                    className={TRAY_BUTTON}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
             <button
               type="button"
-              onClick={() => addToCart(product, { colorId: product.colors[0].id, size: null, source })}
-              aria-label={`Add ${product.shortName} to bag`}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-full! bg-brand-cta text-ink transition-transform duration-300 active:scale-95"
+              onClick={() => quickAdd(null)}
+              aria-label={`Add ${product.shortName}, ${color.name}, to bag`}
+              className={cn(TRAY_BUTTON, "w-full tracking-[0.16em] uppercase")}
             >
-              <ShoppingBag className="size-4" aria-hidden />
+              Add to bag
             </button>
           )}
         </div>
@@ -112,30 +147,37 @@ export function ProductCard({
         <button
           type="button"
           onClick={quickView}
-          aria-label={`Quick view: ${product.shortName}`}
-          className="absolute right-3 bottom-3 z-10 flex size-9 items-center justify-center rounded-full! border border-tint/10 bg-control text-fg shadow-[var(--shadow-float)] backdrop-blur-md [@media(hover:hover)]:hidden"
+          aria-label={`Quick add: ${product.shortName}`}
+          className="absolute right-2 bottom-2 z-10 flex size-10 items-center justify-center rounded-full! bg-[#f7f7f5]/92 text-[#17191c] backdrop-blur-md transition-transform active:scale-90 [@media(hover:hover)]:hidden"
         >
           <Plus className="size-4" aria-hidden />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className={TYPE.label}>{categoryLabel(product.category)}</p>
-          <SwatchDots colors={product.colors} />
-        </div>
-        <Heading className="mt-2 font-display text-[0.98rem] leading-snug font-semibold tracking-[-0.01em] text-fg sm:text-[1.05rem]">
+      <div className="flex flex-1 flex-col pt-3.5">
+        {/* The badge's line is kept even when there is none, so names and
+            prices line up along a row. */}
+        <p
+          aria-hidden={!product.badge}
+          className={cn(
+            "mb-1 h-[1.1rem] font-display text-[0.62rem] leading-[1.1rem] font-semibold tracking-[0.18em] uppercase",
+            product.badge === "New" ? "text-orange" : "text-muted",
+          )}
+        >
+          {product.badge}
+        </p>
+        <Heading className={TYPE.name}>
           <Link
             href={productPath(product.slug)}
             onClick={() => trackEvent("merch_product_viewed", { slug: product.slug, source })}
-            className="outline-none! after:absolute after:inset-0 after:z-0 after:rounded-2xl"
+            className="outline-none! after:absolute after:inset-0 after:z-0"
           >
             <span className="sr-only">YouInSports </span>
             {product.shortName}
           </Link>
         </Heading>
-        <p className="mt-1 line-clamp-2 text-[0.82rem] leading-relaxed text-faint max-sm:hidden">{product.summary}</p>
-        <p className={cn(TYPE.price, "mt-2 text-[0.98rem]")}>{formatPrice(product.price)}</p>
+        <p className={cn(TYPE.price, "mt-1 text-[0.9rem] text-muted")}>{formatPrice(product.price)}</p>
+        <SwatchDots colors={product.colors} active={colorId ? color.id : null} className="mt-2.5" />
       </div>
     </article>
   );

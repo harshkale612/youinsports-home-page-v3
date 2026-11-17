@@ -1,233 +1,156 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { Container } from "@/components/ui/Primitives";
-import { ButtonLink } from "@/components/ui/Button";
-import { CAMPAIGN_PHOTOS, getProductPhotos } from "@/data/merchandise/photos";
-import { CATEGORIES, FEATURED_PRODUCTS, PRODUCTS } from "@/data/merchandise/products";
+import type { MerchPhoto } from "@/types/merchandise";
+import { CAMPAIGN_PHOTOS } from "@/data/merchandise/photos";
+import { getProduct } from "@/data/merchandise/products";
 import { formatPrice } from "@/features/merchandise/lib/catalog";
 import { SECTION_IDS, productPath } from "@/features/merchandise/lib/routes";
 import { handleSectionLink } from "@/features/merchandise/lib/scroll";
-import { LogoLabel } from "@/features/merchandise/ui/LogoLabel";
 import { MerchImage } from "@/features/merchandise/ui/MerchImage";
-import { EASE, TYPE } from "@/features/merchandise/ui/styles";
+import { StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
+import { TYPE } from "@/features/merchandise/ui/styles";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
-/**
- * The headline's lines: stacked a word at a time on phones, "Wear your" over
- * "game." from tablets up, where the wider line fills the column. The last
- * line is always "game." in the logo's orange.
- */
-const LINES_STACKED = ["Wear", "your", "game"];
-const LINES_WIDE = ["Wear your", "game"];
+const HEADLINE = ["Built for", "the game"];
 
-/** Facts drawn from the catalogue itself, so they can never drift from it. */
-const FACTS = [
-  { value: String(PRODUCTS.length).padStart(2, "0"), label: "Essentials" },
-  { value: String(CATEGORIES.length).padStart(2, "0"), label: "Categories" },
-  { value: formatPrice(Math.min(...PRODUCTS.map((p) => p.price))), label: "Starting at" },
-];
-
-/** The product the campaign frame points to: the second featured piece, the hoodie. */
-const SPOTLIGHT = FEATURED_PRODUCTS[1] ?? FEATURED_PRODUCTS[0];
+/** `animation-delay` for one step of the entrance. */
+const delay = (seconds: number) => ({ animationDelay: `${seconds}s` });
 
 /**
- * The store's opening: "Wear your game." set huge on the left, the campaign
- * photograph standing tall on the right.
+ * The store's opening. The photographs take most of the width (a pair of
+ * campaign portraits side by side from tablets up, one on phones), with the
+ * copy on a solid Midnight Navy panel beside them rather than over them, so
+ * the words stay crisp whatever picture is there and no gradient sits on the
+ * photograph. On desktop the section is about four-fifths of the screen tall.
  *
- * The words rise out of their own slots one after another, then the frame's
- * shutter lifts on the photograph (the placeholder until it arrives). Below
- * the copy, the collection in three numbers. With reduced motion everything
- * is simply there.
+ * Entrance: the page-coloured shutters lift off the photographs one after
+ * the other while the headline rises line by line. It runs on CSS keyframes
+ * (`store-*` in `globals.css`), so it plays from the server's HTML without
+ * waiting for JavaScript; with reduced motion everything is simply there.
  */
 export function StoreHero() {
   return (
-    <section aria-labelledby="store-hero-title" className="relative isolate overflow-hidden pt-28 pb-20 md:pt-32 lg:pb-28">
-      <Backdrop />
+    <section aria-labelledby="store-hero-title" className="relative">
+      <div className="grid lg:h-[clamp(34rem,calc(80svh-1rem),54rem)] lg:grid-cols-12">
+        <div className="grid md:grid-cols-2 lg:order-2 lg:col-span-7">
+          <HeroPhoto photo={CAMPAIGN_PHOTOS.hero} index={0} priority />
+          <HeroPhoto photo={CAMPAIGN_PHOTOS.heroSecondary} index={1} className="max-md:hidden" />
+        </div>
 
-      <Container className="grid items-end gap-14 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7 lg:pb-2">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
-            className="flex flex-wrap items-center gap-x-4 gap-y-3"
-          >
-            <LogoLabel size="sm" decorative />
-            <p className={cn(TYPE.eyebrow, "flex items-center gap-3 whitespace-nowrap")}>
-              Official merchandise
-              <span aria-hidden className="h-px w-6 bg-gradient-to-r from-orange to-transparent max-sm:hidden" />
-              <span className="text-faint max-sm:hidden">Collection 01</span>
+        <div className="surface-navy relative flex flex-col justify-between gap-12 px-6 pt-10 pb-12 sm:px-10 md:pt-12 md:pb-14 lg:order-1 lg:col-span-5 lg:px-12 lg:pt-14 lg:pb-14 xl:px-16">
+          <p className={cn(TYPE.eyebrow, "store-fade-up flex items-center gap-3 text-fg/80")} style={delay(0.1)}>
+            <span aria-hidden className="h-0.5 w-6 bg-[var(--store-orange)]" />
+            You In Sports — The Collection
+          </p>
+
+          <div>
+            <h1 id="store-hero-title" className={cn(TYPE.hero, "text-fg")}>
+              <span className="sr-only">Built for the game.</span>
+              <span aria-hidden className="block">
+                {HEADLINE.map((line, i) => (
+                  // Bottom padding gives the letters room inside the clip; the
+                  // negative margin takes it back out of the layout.
+                  <span key={line} className="-mb-[0.08em] block overflow-hidden pb-[0.08em]">
+                    <span className="store-rise block whitespace-nowrap" style={delay(0.2 + i * 0.1)}>
+                      {line}
+                      {i === HEADLINE.length - 1 && <span className="text-[var(--store-orange)]">.</span>}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </h1>
+
+            <p
+              className="store-fade-up mt-6 max-w-[34ch] text-pretty text-[1.02rem] leading-relaxed text-muted md:mt-7 md:text-[1.1rem]"
+              style={delay(0.55)}
+            >
+              Performance essentials. Everyday versatility. One sporting community.
             </p>
-          </motion.div>
 
-          <h1 id="store-hero-title" className={cn(TYPE.hero, "mt-8")}>
-            <span className="sr-only">Wear your game.</span>
-            <HeadlineLines lines={LINES_STACKED} className="md:hidden" />
-            <HeadlineLines lines={LINES_WIDE} className="hidden md:block" />
-          </h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.62 }}
-            className={cn(TYPE.body, "mt-8 max-w-[34ch] md:text-[1.15rem]")}
-          >
-            More than merchandise. A statement of your passion for sports. Discover the official
-            YouInSports collection.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.74 }}
-            className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap"
-          >
-            <ButtonLink
-              href={`#${SECTION_IDS.featured}`}
-              size="lg"
-              showArrow
-              onClick={(event) => {
-                trackEvent("merch_cta_clicked", { target: "explore-collection", from: "hero" });
-                handleSectionLink(event, SECTION_IDS.featured);
-              }}
-            >
-              Explore Collection
-            </ButtonLink>
-            <ButtonLink
-              href={`#${SECTION_IDS.shop}`}
-              size="lg"
-              variant="secondary"
-              onClick={(event) => {
-                trackEvent("merch_cta_clicked", { target: "shop-now", from: "hero" });
-                handleSectionLink(event, SECTION_IDS.shop);
-              }}
-            >
-              Shop Now
-            </ButtonLink>
-          </motion.div>
-
-          <motion.dl
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, ease: EASE, delay: 0.9 }}
-            className="mt-12 grid max-w-xl grid-cols-3 border-t border-tint/[0.08] pt-6"
-          >
-            {FACTS.map((fact, i) => (
-              <div key={fact.label} className={cn("flex flex-col-reverse gap-2", i > 0 && "border-l border-tint/[0.08] pl-4 sm:pl-6")}>
-                <dt className={TYPE.label}>{fact.label}</dt>
-                <dd className="tabular font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-none font-semibold tracking-[-0.03em] text-fg">
-                  {fact.value}
-                </dd>
-              </div>
-            ))}
-          </motion.dl>
-        </div>
-
-        <div className="relative lg:col-span-5">
-          <div className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-card)]">
-            <motion.div
-              initial={{ scale: 1.08 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 1.8, ease: EASE, delay: 0.3 }}
-            >
-              <MerchImage
-                photo={CAMPAIGN_PHOTOS.hero}
-                placeholder="lg"
-                ratio="4:5"
-                priority
-                sizes="(min-width: 1024px) 40vw, 100vw"
-                className="aspect-[4/5]"
-              />
-            </motion.div>
-            {/* The shutter: the page colour lifting off the frame. */}
-            <motion.div
-              aria-hidden
-              initial={{ y: "0%" }}
-              animate={{ y: "-101%" }}
-              transition={{ duration: 1.15, ease: [0.77, 0, 0.18, 1], delay: 0.35 }}
-              className="absolute inset-0 bg-void"
-            />
+            <div className="store-fade-up mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-10" style={delay(0.65)}>
+              <StoreButtonLink
+                href={`#${SECTION_IDS.shop}`}
+                size="lg"
+                className="sm:min-w-[13.5rem] lg:flex-1 xl:flex-none"
+                onClick={(event) => {
+                  trackEvent("merch_cta_clicked", { target: "shop-collection", from: "hero" });
+                  handleSectionLink(event, SECTION_IDS.shop);
+                }}
+              >
+                Shop the collection
+              </StoreButtonLink>
+              <StoreButtonLink
+                href={`#${SECTION_IDS.categories}`}
+                size="lg"
+                variant="outline"
+                className="sm:min-w-[13.5rem] lg:flex-1 xl:flex-none"
+                onClick={(event) => {
+                  trackEvent("merch_cta_clicked", { target: "explore-range", from: "hero" });
+                  handleSectionLink(event, SECTION_IDS.categories);
+                }}
+              >
+                Explore the range
+              </StoreButtonLink>
+            </div>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 1.25 }}
-            className="absolute -bottom-6 left-4 max-w-[calc(100%-2rem)] sm:left-6"
-          >
-            <SpotlightTag />
-          </motion.div>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }
 
 /**
- * The headline, one clipped slot per line: each line rises out of its slot
- * after the one before. Decorative copy of the `<h1>`'s screen-reader text.
+ * One portrait: the shutter lifts, the photograph settles from a touch of
+ * scale, and a small caption links straight to the piece it shows.
  */
-function HeadlineLines({ lines, className }: { lines: string[]; className?: string }) {
-  return (
-    <span aria-hidden className={cn("block", className)}>
-      {lines.map((line, i) => {
-        const last = i === lines.length - 1;
-        return (
-          // Bottom padding gives the letters room inside the clip; the
-          // negative margin takes it back out of the layout.
-          <span key={line} className="-mb-[0.06em] block overflow-hidden pb-[0.06em] whitespace-nowrap">
-            <motion.span
-              initial={{ y: "108%", opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 1.05, ease: EASE, delay: 0.22 + i * 0.09 }}
-              className="block"
-            >
-              <span className={last ? "text-brand" : "text-fg"}>{line}</span>
-              {last && <span className="text-accent">.</span>}
-            </motion.span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
+function HeroPhoto({
+  photo,
+  index,
+  priority = false,
+  className,
+}: {
+  photo: MerchPhoto;
+  index: number;
+  priority?: boolean;
+  className?: string;
+}) {
+  const product = photo.product ? getProduct(photo.product) : undefined;
+  const start = 0.15 + index * 0.16;
 
-/** A way straight from the campaign to one of its pieces, on its own solid chip. */
-function SpotlightTag() {
-  const { main } = getProductPhotos(SPOTLIGHT);
   return (
-    <Link
-      href={productPath(SPOTLIGHT.slug)}
-      onClick={() => trackEvent("merch_cta_clicked", { target: SPOTLIGHT.slug, from: "hero-spotlight" })}
-      className="group flex items-center gap-3 rounded-2xl! border border-tint/10 bg-popover p-2 pr-4 shadow-[var(--shadow-popover)] backdrop-blur-xl transition-[border-color] duration-300 hover:border-accent/50"
-    >
-      <MerchImage photo={main} placeholder="xs" sizes="48px" className="aspect-square w-12 shrink-0 rounded-xl" />
-      <span className="min-w-0">
-        <span className={cn(TYPE.label, "block")}>Featured</span>
-        <span className="mt-1 block truncate font-display text-[0.92rem] font-semibold text-fg">
-          {SPOTLIGHT.shortName}
-        </span>
-      </span>
-      <span className={cn(TYPE.price, "ml-2 text-[0.92rem]")}>{formatPrice(SPOTLIGHT.price)}</span>
-      <ArrowRight
-        aria-hidden
-        className="size-4 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-fg"
-      />
-    </Link>
-  );
-}
+    <div className={cn("relative aspect-[4/5] overflow-hidden lg:aspect-auto lg:h-full", className)}>
+      <div className="store-settle absolute inset-0" style={delay(start)}>
+        <MerchImage
+          photo={photo}
+          placeholder="lg"
+          priority={priority}
+          sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
+          className="absolute inset-0"
+        />
+      </div>
 
-/** A faint dotted field and two soft stage lights — the site's own atmosphere, kept quiet. */
-function Backdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      <div className="absolute inset-0 bg-[radial-gradient(var(--dot-field-soft)_1px,transparent_1px)] [background-size:30px_30px] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_40%,black,transparent_75%)]" />
-      <div className="absolute -top-40 right-[-12rem] size-[46rem] rounded-full bg-[radial-gradient(circle,rgb(var(--orange-rgb)/calc(0.16*var(--glow))),transparent_62%)]" />
-      <div className="absolute top-[30%] -left-64 size-[40rem] rounded-full bg-[radial-gradient(circle,rgb(var(--accent-rgb)/calc(0.12*var(--glow))),transparent_62%)]" />
+      {/* The shutter: the page colour lifting off the frame. */}
+      <div aria-hidden className="store-shutter absolute inset-0 bg-void" style={delay(start)} />
+
+      {product && (
+        <div className="store-fade-up absolute bottom-4 left-4 md:bottom-5 md:left-5" style={delay(1 + index * 0.12)}>
+          <Link
+            href={productPath(product.slug)}
+            onClick={() => trackEvent("merch_product_viewed", { slug: product.slug, source: "hero" })}
+            className="group/tag flex items-center gap-3 rounded-[4px]! bg-[#f7f7f5]/92 py-2 pr-3 pl-3.5 text-[#17191c] backdrop-blur-md transition-colors duration-300 hover:bg-[#f7f7f5]"
+          >
+            <span className="font-display text-[0.8rem] font-medium">{product.shortName}</span>
+            <span className="tabular text-[0.8rem] text-[#4f545a]">{formatPrice(product.price)}</span>
+            <ArrowRight
+              aria-hidden
+              className="size-3.5 transition-transform duration-300 group-hover/tag:translate-x-0.5"
+            />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

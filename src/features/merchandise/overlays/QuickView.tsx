@@ -9,7 +9,7 @@ import { getProductPhotos } from "@/data/merchandise/photos";
 import { categoryLabel, formatPrice } from "@/features/merchandise/lib/catalog";
 import { productPath } from "@/features/merchandise/lib/routes";
 import { usePurchase } from "@/features/merchandise/hooks/usePurchase";
-import { Button } from "@/components/ui/Button";
+import { StoreButton } from "@/features/merchandise/ui/StoreButton";
 import { MerchImage } from "@/features/merchandise/ui/MerchImage";
 import { DialogCloseButton, ShopDialog } from "@/features/merchandise/ui/ShopDialog";
 import { ColorPicker, QuantityStepper, SizePicker } from "@/features/merchandise/ui/VariantPickers";
@@ -57,7 +57,7 @@ function QuickViewContent({ product, onClose }: { product: Product; onClose: () 
             photo={main}
             placeholder="md"
             sizes="(min-width: 640px) 40vw, 80vw"
-            className="mx-auto aspect-[4/5] w-full max-w-[calc(40dvh*0.8)] rounded-2xl sm:aspect-auto sm:h-full sm:min-h-[26rem] sm:max-w-none"
+            className="mx-auto aspect-[4/5] w-full max-w-[calc(40dvh*0.8)] sm:max-w-none"
           />
         </div>
 
@@ -65,10 +65,10 @@ function QuickViewContent({ product, onClose }: { product: Product; onClose: () 
           <p className={TYPE.label}>{categoryLabel(product.category)}</p>
           <h2
             id="quick-view-title"
-            className="mt-2 pr-12 font-display text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-fg"
+            className="mt-2.5 pr-12 font-display text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.05] font-semibold tracking-[-0.025em] text-fg"
           >
-            <span className="block text-[0.7rem] font-semibold tracking-[0.22em] text-muted uppercase">YouInSports</span>
-            <span className="mt-1 block">{product.shortName}</span>
+            <span className="sr-only">YouInSports </span>
+            {product.shortName}
           </h2>
           <p className={cn(TYPE.price, "mt-3 text-[1.35rem]")}>{formatPrice(product.price)}</p>
           <p className="mt-3 text-pretty text-[0.92rem] leading-relaxed text-muted">{product.summary}</p>
@@ -92,10 +92,10 @@ function QuickViewContent({ product, onClose }: { product: Product; onClose: () 
           </div>
 
           <div className="mt-7 flex items-center gap-3">
-            <Button size="lg" className="flex-1" onClick={() => purchase.submit("quick-view")}>
+            <StoreButton size="lg" className="flex-1" onClick={() => purchase.submit("quick-view")}>
               Add to bag
-            </Button>
-            <WishlistButton product={product} colorId={purchase.colorId} source="quick-view" className="size-[3.25rem]" />
+            </StoreButton>
+            <WishlistButton product={product} colorId={purchase.colorId} source="quick-view" appearance="outline" className="w-[3.25rem] px-0" />
           </div>
 
           <Link

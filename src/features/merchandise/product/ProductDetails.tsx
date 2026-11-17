@@ -6,7 +6,7 @@ import { CONTACT_PATH, RETURNS_PATH, SHIPPING_PATH } from "@/features/merchandis
 import { cn } from "@/lib/utils";
 
 const INLINE_LINK =
-  "rounded-sm! text-fg underline decoration-tint/30 underline-offset-4 transition-colors hover:decoration-orange";
+  "rounded-[2px]! text-fg underline decoration-tint/30 underline-offset-4 transition-colors hover:decoration-fg";
 
 /**
  * Highlights, details, and delivery & returns — native disclosures, so they
@@ -22,7 +22,7 @@ export function ProductDetails({ product, className }: { product: Product; class
         <ul className="space-y-2.5">
           {product.highlights.map((highlight) => (
             <li key={highlight} className="flex gap-3">
-              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-accent-strong" strokeWidth={2.4} />
+              <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-fg" strokeWidth={2.2} />
               {highlight}
             </li>
           ))}
@@ -65,10 +65,10 @@ export function ProductDetails({ product, className }: { product: Product; class
   ];
 
   return (
-    <div className={cn("border-t border-tint/[0.08]", className)}>
+    <div className={cn("border-t border-tint/10", className)}>
       {sections.map((section) => (
-        <details key={section.title} open={section.open} className="group border-b border-tint/[0.08]">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm! py-5 font-display text-[0.95rem] font-semibold text-fg transition-colors hover:text-orange-strong [&::-webkit-details-marker]:hidden">
+        <details key={section.title} open={section.open} className="group border-b border-tint/10">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-[2px]! py-5 font-display text-[0.72rem] font-semibold tracking-[0.16em] text-fg uppercase transition-colors hover:text-muted [&::-webkit-details-marker]:hidden">
             {section.title}
             <Plus
               aria-hidden

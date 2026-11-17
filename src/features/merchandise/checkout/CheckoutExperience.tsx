@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Check, ChevronDown, Info, ShoppingBag } from "lucide-react";
-import { SiteNav } from "@/components/navigation/SiteNav";
+import { StoreHeader } from "@/features/merchandise/nav/StoreHeader";
 import { Container } from "@/components/ui/Primitives";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { StoreButton, StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
 import { CURRENCY } from "@/data/merchandise/products";
 import { formatPrice, itemCount } from "@/features/merchandise/lib/catalog";
 import { SHOP_ALL_PATH, STORE_PATH } from "@/features/merchandise/lib/routes";
@@ -70,18 +70,18 @@ export function CheckoutExperience() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SiteNav />
+      <StoreHeader />
 
-      <main className="relative overflow-x-clip pt-28 pb-[var(--section-y)] md:pt-32">
+      <main data-store className="relative overflow-x-clip pt-5 pb-[clamp(5rem,10vw,8.5rem)] md:pt-7">
         <Container>
           <Breadcrumbs items={[{ label: "Merchandise", href: STORE_PATH }, { label: "Checkout" }]} />
 
           <motion.header {...REVEAL} className="mt-8 md:mt-10">
             <p className={TYPE.eyebrow}>Demo checkout</p>
             <h1 className={cn(TYPE.sectionSm, "mt-4")}>
-              Checkout<span className="text-accent">.</span>
+              Checkout
             </h1>
-            <p className="mt-6 flex max-w-2xl items-start gap-3 rounded-2xl border border-accent-line bg-accent-soft px-4 py-3 text-[0.88rem] leading-relaxed text-fg">
+            <p className="mt-6 flex max-w-2xl items-start gap-3 rounded-[4px] border border-tint/12 bg-[var(--store-band)] px-4 py-3 text-[0.88rem] leading-relaxed text-fg">
               <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-strong" />
               Demo checkout — no payment is taken and no order is placed. Your details stay in this
               browser tab and are never sent anywhere.
@@ -105,7 +105,7 @@ function MobileSummary({ count, subtotal }: { count: number; subtotal: number })
         aria-expanded={open}
         aria-controls="checkout-summary-mobile"
         onClick={() => setOpen((value) => !value)}
-        className={cn(PANEL, "flex w-full items-center justify-between gap-4 rounded-2xl! px-5 py-4 text-left shadow-[var(--shadow-tile)]")}
+        className={cn(PANEL, "flex w-full items-center justify-between gap-4 rounded-[6px]! px-5 py-4 text-left")}
       >
         <span className="flex items-center gap-3 font-display text-[0.92rem] font-semibold text-fg">
           <ShoppingBag aria-hidden className="size-4 text-accent-strong" />
@@ -157,7 +157,7 @@ function OrderConfirmed({ confirmation }: { confirmation: Confirmation }) {
         aria-hidden
         className="pointer-events-none absolute -top-40 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgb(var(--orange-rgb)/calc(0.14*var(--glow))),transparent_65%)]"
       />
-      <span className="relative mx-auto flex size-16 items-center justify-center rounded-full bg-brand-cta text-ink">
+      <span className="relative mx-auto flex size-16 items-center justify-center rounded-full bg-fg text-void">
         <Check aria-hidden className="size-7" strokeWidth={2.5} />
       </span>
       <p className={cn(TYPE.eyebrow, "relative mt-8")}>Demo order</p>
@@ -174,7 +174,7 @@ function OrderConfirmed({ confirmation }: { confirmation: Confirmation }) {
         {cleared || bagEmpty ? "Your bag is now empty." : "Your bag is still saved."}
       </p>
 
-      <dl className="relative mx-auto mt-8 grid max-w-md grid-cols-2 gap-px overflow-hidden rounded-2xl border border-tint/[0.08] bg-tint/[0.08] text-left">
+      <dl className="relative mx-auto mt-8 grid max-w-md grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-tint/10 bg-tint/10 text-left">
         {[
           ["Demo reference", confirmation.reference],
           ["Items", itemCount(confirmation.items)],
@@ -189,12 +189,12 @@ function OrderConfirmed({ confirmation }: { confirmation: Confirmation }) {
       </dl>
 
       <div className="relative mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-        <ButtonLink href={STORE_PATH} size="lg" showArrow>
+        <StoreButtonLink href={STORE_PATH} size="lg" showArrow>
           Back to the store
-        </ButtonLink>
+        </StoreButtonLink>
         {!(cleared || bagEmpty) && (
-          <Button
-            variant="secondary"
+          <StoreButton
+            variant="outline"
             size="lg"
             onClick={() => {
               clear();
@@ -203,7 +203,7 @@ function OrderConfirmed({ confirmation }: { confirmation: Confirmation }) {
             }}
           >
             Clear my bag
-          </Button>
+          </StoreButton>
         )}
       </div>
     </motion.section>
@@ -216,7 +216,7 @@ function EmptyCheckout() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: EASE }}
-      className="flex flex-col items-center rounded-3xl border border-dashed border-tint/[0.12] px-6 py-20 text-center"
+      className="flex flex-col items-center border-y border-tint/10 px-6 py-20 text-center"
     >
       <span className="flex size-16 items-center justify-center rounded-full border border-tint/10 bg-tile text-faint shadow-[var(--shadow-tile)]">
         <ShoppingBag aria-hidden className="size-6" strokeWidth={1.6} />
@@ -227,9 +227,9 @@ function EmptyCheckout() {
       <p className="mt-3 max-w-[36ch] text-pretty text-[0.95rem] leading-relaxed text-muted">
         Add a few pieces from the collection, then come back here to check out.
       </p>
-      <ButtonLink href={SHOP_ALL_PATH} size="lg" showArrow className="mt-9">
+      <StoreButtonLink href={SHOP_ALL_PATH} size="lg" showArrow className="mt-9">
         Shop the collection
-      </ButtonLink>
+      </StoreButtonLink>
     </motion.div>
   );
 }
@@ -239,10 +239,10 @@ function CheckoutSkeleton() {
     <div aria-hidden className="grid gap-10 lg:grid-cols-12 lg:gap-14">
       <div className="space-y-5 lg:col-span-7">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-12 animate-pulse rounded-2xl bg-tint/[0.05]" />
+          <div key={i} className="h-12 animate-pulse rounded-[4px] bg-tint/[0.05]" />
         ))}
       </div>
-      <div className="hidden h-80 animate-pulse rounded-3xl bg-tint/[0.05] lg:col-span-5 lg:block" />
+      <div className="hidden h-80 animate-pulse rounded-[6px] bg-tint/[0.05] lg:col-span-5 lg:block" />
     </div>
   );
 }

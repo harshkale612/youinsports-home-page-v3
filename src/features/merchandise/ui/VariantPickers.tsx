@@ -8,27 +8,45 @@ import { MAX_LINE_QUANTITY } from "@/data/merchandise/products";
 import { CHOICE, EASE, TYPE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
-/** A colourway's swatch: a ring keeps light colours visible on paper and dark ones at night. */
+/** A colourway's swatch: a hairline in the theme's ink keeps light colours visible by day and dark ones at night. */
 export function Swatch({ color, className }: { color: Colorway; className?: string }) {
   return (
     <span
       aria-hidden
       style={{ backgroundColor: color.hex }}
-      className={cn("block rounded-full shadow-[inset_0_0_0_1px_rgb(127_127_127/0.35)]", className)}
+      className={cn("block rounded-full shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--tint)_26%,transparent)]", className)}
     />
   );
 }
 
-/** Up to four swatches and a "+n", for cards. Decorative: the count is spelled out for screen readers. */
-export function SwatchDots({ colors, className }: { colors: Colorway[]; className?: string }) {
+/**
+ * Up to four swatches and a "+n", for cards. `active` rings the colour being
+ * browsed. Decorative: the colours are spelled out for screen readers.
+ */
+export function SwatchDots({
+  colors,
+  active = null,
+  className,
+}: {
+  colors: Colorway[];
+  active?: string | null;
+  className?: string;
+}) {
   const shown = colors.slice(0, 4);
   return (
-    <span className={cn("flex items-center gap-1.5", className)}>
+    <span className={cn("flex items-center gap-2", className)}>
       <span className="sr-only">
         {colors.length} {colors.length === 1 ? "colour" : "colours"}: {colors.map((c) => c.name).join(", ")}
       </span>
       {shown.map((color) => (
-        <Swatch key={color.id} color={color} className="size-3" />
+        <Swatch
+          key={color.id}
+          color={color}
+          className={cn(
+            "size-3",
+            color.id === active && "outline outline-1 outline-offset-2 outline-fg",
+          )}
+        />
       ))}
       {colors.length > shown.length && (
         <span aria-hidden className="text-[0.7rem] text-faint">
@@ -72,11 +90,9 @@ export function ColorPicker({
               key={color.id}
               title={color.name}
               className={cn(
-                "relative flex size-10 cursor-pointer items-center justify-center rounded-full! border transition-[border-color,box-shadow] duration-300",
+                "relative flex size-10 cursor-pointer items-center justify-center rounded-full! border transition-[border-color] duration-300",
                 "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
-                checked
-                  ? "border-accent shadow-[0_0_0_3px_rgb(var(--accent-rgb)/0.18)]"
-                  : "border-tint/10 hover:border-tint/30",
+                checked ? "border-fg" : "border-transparent hover:border-tint/30",
               )}
             >
               <input
@@ -88,7 +104,7 @@ export function ColorPicker({
                 className="sr-only"
               />
               <span className="sr-only">{color.name}</span>
-              <Swatch color={color} className="size-7" />
+              <Swatch color={color} className="size-[1.85rem]" />
             </label>
           );
         })}
@@ -142,7 +158,7 @@ export function SizePicker({
         )}
       </legend>
       {action && <div className="float-right flex min-h-8 items-center">{action}</div>}
-      <div className="clear-both grid grid-cols-[repeat(auto-fill,minmax(3.4rem,1fr))] gap-2 pt-3">
+      <div className="clear-both grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2 pt-3">
         {sizes.map((size) => {
           const checked = size === value;
           return (
@@ -150,7 +166,7 @@ export function SizePicker({
               key={size}
               className={cn(
                 CHOICE.base,
-                "h-11 cursor-pointer rounded-xl! text-[0.78rem] tracking-[0.04em]",
+                "h-11 cursor-pointer text-[0.8rem] tracking-[0.02em]",
                 checked ? CHOICE.selected : CHOICE.idle,
                 error && !checked && "border-error-line",
               )}
@@ -205,7 +221,7 @@ export function QuantityStepper({
   className?: string;
 }) {
   const button = cn(
-    "flex shrink-0 items-center justify-center rounded-full! text-muted transition-colors duration-200 hover:bg-tint/[0.06] hover:text-fg disabled:pointer-events-none disabled:opacity-30",
+    "flex shrink-0 items-center justify-center rounded-[3px]! text-muted transition-colors duration-200 hover:bg-tint/[0.06] hover:text-fg disabled:pointer-events-none disabled:opacity-30",
     size === "sm" ? "size-8" : "size-10",
   );
 
@@ -214,7 +230,7 @@ export function QuantityStepper({
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex items-center rounded-full border border-tint/10 bg-field shadow-[var(--shadow-tile)]",
+        "inline-flex items-center rounded-[4px] border border-tint/20",
         size === "sm" ? "p-0.5" : "p-1",
         className,
       )}

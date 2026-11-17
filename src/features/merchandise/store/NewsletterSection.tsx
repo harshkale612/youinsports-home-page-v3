@@ -6,9 +6,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Check } from "lucide-react";
-import { Container, SectionLabel } from "@/components/ui/Primitives";
-import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Primitives";
 import { SECTION_IDS } from "@/features/merchandise/lib/routes";
+import { StoreButton } from "@/features/merchandise/ui/StoreButton";
 import { EASE, FIELD, FIELD_ERROR, FIELD_OK, REVEAL, TYPE } from "@/features/merchandise/ui/styles";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -33,49 +33,45 @@ const DEMO_LATENCY_MS = 650;
  * honest demo: the address is validated properly, the button goes through
  * its states, and the confirmation says plainly that nothing was stored or
  * sent. Swap `subscribe` for a real call (a Server Action posting to the
- * mailing-list provider) when there is one.
+ * mailing-list provider) when there is one; a failure there shows the error
+ * state below instead of the confirmation.
  */
 export function NewsletterSection() {
   return (
     <section
       id={SECTION_IDS.newsletter}
       aria-labelledby="newsletter-title"
-      className="relative scroll-mt-24 py-[var(--section-y)]"
+      className="scroll-mt-16 py-[clamp(5rem,10vw,8.5rem)]"
     >
-      <Container>
-        <motion.div
+      <Container className="flex max-w-[44rem] flex-col items-center text-center">
+        <motion.h2 id="newsletter-title" {...REVEAL} className={TYPE.section}>
+          Stay in the game.
+        </motion.h2>
+        <motion.p
           {...REVEAL}
-          className="relative isolate overflow-hidden rounded-[2rem] border border-[var(--glass-border)] bg-panel p-6 shadow-[var(--shadow-card)] sm:p-10 lg:p-14"
+          transition={{ ...REVEAL.transition, delay: 0.08 }}
+          className={cn(TYPE.body, "mt-5 max-w-[46ch]")}
         >
-          <Glow />
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-12">
-            <div className="lg:col-span-6">
-              <SectionLabel index="05">Newsletter</SectionLabel>
-              <h2 id="newsletter-title" className={cn(TYPE.section, "mt-6")}>
-                Stay in the <span className="text-brand">game</span>
-                <span className="text-accent">.</span>
-              </h2>
-              <p className={cn(TYPE.body, "mt-5 max-w-[42ch]")}>
-                Be the first to discover new drops, collections, and updates from YouInSports.
-              </p>
-            </div>
-            <div className="lg:col-span-6">
-              <NewsletterForm />
-            </div>
-          </div>
+          Discover new arrivals, collection updates and everything happening at YouInSports.
+        </motion.p>
+        <motion.div {...REVEAL} transition={{ ...REVEAL.transition, delay: 0.14 }} className="mt-9 w-full">
+          <NewsletterForm />
         </motion.div>
       </Container>
     </section>
   );
 }
 
-async function subscribe() {
-  // Demo only: nothing leaves the browser.
+async function subscribe(email: string) {
+  // Demo only: nothing leaves the browser. A real provider call goes here and
+  // should throw on failure.
+  void email;
   await new Promise((resolve) => setTimeout(resolve, DEMO_LATENCY_MS));
 }
 
 function NewsletterForm() {
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
   const doneHeadingRef = useRef<HTMLHeadingElement>(null);
   const refocus = useRef(false);
 
@@ -96,8 +92,14 @@ function NewsletterForm() {
     }
   }, [done, setFocus]);
 
-  async function onSubmit() {
-    await subscribe();
+  async function onSubmit({ email }: FormValues) {
+    setFailed(false);
+    try {
+      await subscribe(email);
+    } catch {
+      setFailed(true);
+      return;
+    }
     // The address itself is never sent to analytics.
     trackEvent("merch_newsletter_submitted", { demo: true });
     setDone(true);
@@ -106,29 +108,30 @@ function NewsletterForm() {
   const error = errors.email?.message;
 
   return (
-    <div className="relative min-h-[13.5rem] sm:min-h-[11rem]">
+    <div className="relative min-h-[9.5rem] text-left">
       <AnimatePresence mode="wait" initial={false}>
         {done ? (
           <motion.div
             key="done"
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.45, ease: EASE }}
-            className="flex flex-col items-start"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.4, ease: EASE }}
+            className="flex flex-col items-center text-center"
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-brand-cta text-ink">
-              <Check aria-hidden className="size-5" strokeWidth={2.5} />
+            <span className="flex size-11 items-center justify-center rounded-full bg-fg text-void">
+              <Check aria-hidden className="size-5" strokeWidth={2.2} />
             </span>
             <h3
               ref={doneHeadingRef}
               tabIndex={-1}
-              className="mt-5 font-display text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-semibold tracking-[-0.03em] text-fg outline-none!"
+              className="mt-5 font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-fg outline-none!"
             >
-              You&apos;re on the list.
+              Thank you.
             </h3>
             <p className="mt-2 max-w-[44ch] text-[0.92rem] leading-relaxed text-muted">
-              This is a demo — sign-ups aren&apos;t stored or sent yet, so nothing was saved.
+              Newsletter sign-ups open soon. This preview doesn&apos;t store or send your address, so
+              nothing was saved.
             </p>
             <button
               type="button"
@@ -137,7 +140,7 @@ function NewsletterForm() {
                 reset();
                 setDone(false);
               }}
-              className="group mt-6 inline-flex items-center gap-2 rounded-full! font-display text-[0.66rem] font-semibold tracking-[0.2em] text-muted uppercase transition-colors duration-300 hover:text-fg"
+              className="group mt-5 inline-flex items-center gap-2 rounded-[2px]! font-display text-[0.68rem] font-semibold tracking-[0.16em] text-muted uppercase transition-colors duration-300 hover:text-fg"
             >
               <ArrowLeft aria-hidden className="size-3.5 transition-transform duration-300 group-hover:-translate-x-0.5" />
               Use a different email
@@ -149,32 +152,32 @@ function NewsletterForm() {
             noValidate
             onSubmit={handleSubmit(onSubmit)}
             aria-labelledby="newsletter-title"
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.45, ease: EASE }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.4, ease: EASE }}
           >
-            <label htmlFor="newsletter-email" className={TYPE.label}>
+            <label htmlFor="newsletter-email" className="sr-only">
               Email address
             </label>
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 id="newsletter-email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="Email address"
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? "newsletter-email-error newsletter-note" : "newsletter-note"}
                 {...register("email")}
-                className={cn(FIELD, "h-14 min-w-0 flex-1 rounded-full!", error ? FIELD_ERROR : FIELD_OK)}
+                className={cn(FIELD, "h-[3.25rem] min-w-0 sm:flex-1", error ? FIELD_ERROR : FIELD_OK)}
               />
-              <Button type="submit" size="lg" disabled={isSubmitting} className="h-14 shrink-0" showArrow={!isSubmitting}>
+              <StoreButton type="submit" variant="solid" size="lg" disabled={isSubmitting} className="sm:w-44">
                 {isSubmitting ? "Subscribing…" : "Subscribe"}
-              </Button>
+              </StoreButton>
             </div>
             <AnimatePresence initial={false}>
-              {error && (
+              {(error || failed) && (
                 <motion.p
                   id="newsletter-email-error"
                   role="alert"
@@ -182,28 +185,18 @@ function NewsletterForm() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.25, ease: EASE }}
-                  className="mt-3 pl-5 text-[0.82rem] text-error"
+                  className="mt-3 text-[0.84rem] text-error"
                 >
-                  {error}
+                  {error ?? "We couldn't sign you up just now. Please try again in a moment."}
                 </motion.p>
               )}
             </AnimatePresence>
-            <p id="newsletter-note" className="mt-4 pl-5 text-[0.76rem] leading-relaxed text-faint">
-              Demo only — newsletter sign-ups open soon. Nothing you enter here is stored or sent.
+            <p id="newsletter-note" className="mt-3 text-center text-[0.78rem] leading-relaxed text-faint sm:text-left">
+              Preview only: newsletter sign-ups open soon, and nothing you enter here is stored or sent.
             </p>
           </motion.form>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-/** Stage light in the panel's corners, dimmed by day through `--glow`. */
-function Glow() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      <div className="absolute -top-48 -right-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(var(--orange-rgb)/calc(0.16*var(--glow))),transparent_65%)]" />
-      <div className="absolute -bottom-56 -left-40 size-[30rem] rounded-full bg-[radial-gradient(circle,rgb(var(--accent-rgb)/calc(0.12*var(--glow))),transparent_65%)]" />
     </div>
   );
 }

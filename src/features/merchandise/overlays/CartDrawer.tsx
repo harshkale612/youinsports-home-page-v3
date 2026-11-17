@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, ShoppingBag } from "lucide-react";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { StoreButton, StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
 import { CartLineItem } from "@/features/merchandise/cart/CartLineItem";
 import { CartTotals, DemoStoreNote } from "@/features/merchandise/cart/CartTotals";
 import { itemCount, variantLabel } from "@/features/merchandise/lib/catalog";
@@ -114,7 +114,7 @@ function BagPanel({ onClose }: { onClose: () => void }) {
           >
             <CartTotals subtotal={subtotal} />
             <div className="mt-5 grid gap-2">
-              <ButtonLink
+              <StoreButtonLink
                 href={CHECKOUT_PATH}
                 size="lg"
                 showArrow
@@ -125,10 +125,10 @@ function BagPanel({ onClose }: { onClose: () => void }) {
                 }}
               >
                 Checkout
-              </ButtonLink>
-              <Button variant="ghost" size="md" className="w-full" onClick={continueShopping}>
+              </StoreButtonLink>
+              <StoreButton variant="ghost" size="md" className="w-full" onClick={continueShopping}>
                 Continue shopping
-              </Button>
+              </StoreButton>
             </div>
             <DemoStoreNote className="mt-3 text-center" />
           </motion.footer>
@@ -154,14 +154,14 @@ function EmptyBag({ savedCount, onContinue, onClose }: { savedCount: number; onC
         Find something to train in, travel in and wear with pride.
       </p>
       <div className="mt-8 flex w-full max-w-xs flex-col gap-2.5">
-        <Button size="lg" showArrow onClick={onContinue} className="w-full">
+        <StoreButton size="lg" showArrow onClick={onContinue} className="w-full">
           Continue shopping
-        </Button>
+        </StoreButton>
         {savedCount > 0 && (
-          <ButtonLink href={WISHLIST_PATH} variant="secondary" size="md" onClick={onClose} className="w-full">
+          <StoreButtonLink href={WISHLIST_PATH} variant="outline" size="md" onClick={onClose} className="w-full">
             <Heart aria-hidden className="size-3.5" />
             View saved items ({savedCount})
-          </ButtonLink>
+          </StoreButtonLink>
         )}
       </div>
     </motion.div>
@@ -174,7 +174,7 @@ function BagSkeleton() {
     <div aria-hidden className="space-y-5 py-5">
       {[0, 1].map((i) => (
         <div key={i} className="flex gap-4">
-          <div className="aspect-[4/5] w-20 animate-pulse rounded-xl bg-tint/[0.06]" />
+          <div className="aspect-[4/5] w-20 animate-pulse bg-tint/[0.06]" />
           <div className="flex-1 space-y-2.5 pt-1">
             <div className="h-3.5 w-2/3 animate-pulse rounded-full bg-tint/[0.06]" />
             <div className="h-3 w-1/3 animate-pulse rounded-full bg-tint/[0.05]" />

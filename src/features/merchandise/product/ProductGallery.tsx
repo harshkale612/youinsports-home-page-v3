@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/types/merchandise";
@@ -9,10 +9,14 @@ import { MerchImage } from "@/features/merchandise/ui/MerchImage";
 import { ICON_BUTTON } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
+/** How far a finger has to travel across the photo to turn it. */
+const SWIPE_PX = 40;
+
 /**
- * The product's photographs: one large frame, arrows and a counter on it,
- * and a row of thumbnails below. Photos crossfade; the arrow keys step
- * through them while focus is in the gallery. Mounted per colour, so picking
+ * The product's photographs: one large frame, with the thumbnails in a
+ * column beside it on desktop and in a row beneath it below that. Photos
+ * crossfade; the arrows, the arrow keys (while focus is in the gallery) and
+ * a swipe on touch screens step through them. Mounted per colour, so picking
  * a colour starts again from its cover.
  */
 export function ProductGallery({
@@ -26,6 +30,7 @@ export function ProductGallery({
 }) {
   const photos = getProductGallery(product, colorId);
   const [index, setIndex] = useState(0);
+  const swipeFrom = useRef<number | null>(null);
   const count = photos.length;
   const current = photos[index];
 
@@ -46,17 +51,32 @@ export function ProductGallery({
           go(index - 1);
         }
       }}
-      className={cn("min-w-0", className)}
+      className={cn("min-w-0 lg:flex lg:flex-row-reverse lg:items-start lg:gap-4", className)}
     >
-      <div className="relative">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
+      <div
+        className="relative min-w-0 lg:flex-1"
+        onPointerDown={(event) => {
+          if (event.pointerType !== "mouse") swipeFrom.current = event.clientX;
+        }}
+        onPointerUp={(event) => {
+          const from = swipeFrom.current;
+          swipeFrom.current = null;
+          if (from === null || count < 2) return;
+          const dx = event.clientX - from;
+          if (Math.abs(dx) >= SWIPE_PX) go(index + (dx < 0 ? 1 : -1));
+        }}
+        onPointerCancel={() => {
+          swipeFrom.current = null;
+        }}
+      >
+        <div className="relative aspect-[4/5] touch-pan-y overflow-hidden bg-[var(--store-photo)]">
           <AnimatePresence initial={false}>
             <motion.div
               key={`${index}-${current.label}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
               className="absolute inset-0"
             >
               <MerchImage
@@ -64,7 +84,7 @@ export function ProductGallery({
                 placeholder="lg"
                 ratio="4:5"
                 priority={index === 0}
-                sizes="(min-width: 1024px) 56vw, 100vw"
+                sizes="(min-width: 1024px) 52vw, 100vw"
                 className="h-full"
               />
             </motion.div>
@@ -73,7 +93,7 @@ export function ProductGallery({
 
         {count > 1 && (
           <>
-            <p className="tabular pointer-events-none absolute bottom-4 left-4 rounded-full border border-tint/10 bg-pill px-3 py-1.5 font-display text-[0.66rem] font-semibold tracking-[0.16em] text-fg shadow-[var(--shadow-float)] backdrop-blur-md">
+            <p className="tabular pointer-events-none absolute bottom-4 left-4 rounded-[4px] bg-[#f7f7f5]/90 px-2.5 py-1.5 font-display text-[0.68rem] font-semibold tracking-[0.14em] text-[#17191c] backdrop-blur-md">
               <span aria-hidden>
                 {index + 1} / {count}
               </span>
@@ -94,7 +114,10 @@ export function ProductGallery({
       </div>
 
       {count > 1 && (
-        <ul className="mt-4 grid grid-cols-4 gap-3 sm:gap-4" aria-label="Choose a photo">
+        <ul
+          className="mt-3 grid grid-cols-4 gap-2 sm:gap-3 lg:mt-0 lg:flex lg:w-[4.5rem] lg:shrink-0 lg:flex-col xl:w-20"
+          aria-label="Choose a photo"
+        >
           {photos.map((photo, i) => {
             const active = i === index;
             return (
@@ -104,23 +127,26 @@ export function ProductGallery({
                   onClick={() => setIndex(i)}
                   aria-label={`Show ${photo.label.toLowerCase()} photo`}
                   aria-pressed={active}
-                  className="group block w-full rounded-xl! text-left"
+                  className="group block w-full rounded-[2px]! text-left"
                 >
                   <MerchImage
                     photo={photo}
                     placeholder="xs"
-                    // The first thumbnail shares the cover's file; loading it
-                    // the same way keeps Next's LCP check from flagging the cover.
-                    priority={i === 0}
-                    sizes="(min-width: 1024px) 12vw, 22vw"
+                    // The first thumbnail shares the cover's file. Loaded eagerly
+                    // (not lazily) so Next's LCP check doesn't flag the cover,
+                    // but at normal priority so no stray preload is emitted.
+                    eager={i === 0}
+                    sizes="(min-width: 1024px) 80px, 22vw"
                     className={cn(
-                      "aspect-[4/5] rounded-xl ring-offset-2 ring-offset-void transition-[opacity,box-shadow] duration-300",
-                      active ? "ring-2 ring-accent" : "opacity-70 group-hover:opacity-100",
+                      "aspect-[4/5] transition-[opacity,box-shadow] duration-300",
+                      active
+                        ? "shadow-[0_0_0_1.5px_var(--color-text)]"
+                        : "opacity-60 group-hover:opacity-100",
                     )}
                   />
                   <span
                     className={cn(
-                      "mt-2 block font-display text-[0.6rem] font-semibold tracking-[0.18em] uppercase transition-colors",
+                      "mt-1.5 block truncate font-display text-[0.58rem] font-semibold tracking-[0.14em] uppercase transition-colors lg:sr-only",
                       active ? "text-fg" : "text-faint group-hover:text-muted",
                     )}
                   >
