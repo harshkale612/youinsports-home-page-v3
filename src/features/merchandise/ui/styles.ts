@@ -1,7 +1,7 @@
 /**
  * The store's visual recipes, shared so every page of it speaks one language:
- * product first, quiet type, square photographs, small-radius controls, and
- * orange only on the actions that matter.
+ * product first, quiet type, square tiles, small-radius controls, and orange
+ * only on the actions that matter.
  *
  * Built only from theme tokens (`text-fg`, `tint`, `bg-void`, `--store-*`…),
  * so everything follows the light/dark switch. In daylight the store's tokens
@@ -112,6 +112,3 @@ export const FIELD_ERROR =
 
 /** A surface for panels that sit on the page (checkout's form and summary). */
 export const PANEL = "rounded-[6px] border border-tint/10 bg-bg";
-
-/** `sizes` for product cards in the standard 2 → 3 → 4 column grid. */
-export const CARD_IMAGE_SIZES = "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw";

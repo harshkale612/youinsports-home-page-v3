@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import type { ResolvedCartLine } from "@/stores/cartStore";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { formatPrice, variantLabel } from "@/features/merchandise/lib/catalog";
 import { productPath } from "@/features/merchandise/lib/routes";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { QuantityStepper, Swatch } from "@/features/merchandise/ui/VariantPickers";
 import { EASE, TYPE } from "@/features/merchandise/ui/styles";
 
@@ -30,7 +29,6 @@ export function CartLineItem({
 }) {
   const { line, product, color, lineTotal } = item;
   const variant = variantLabel(color.name, line.size);
-  const { main } = getProductPhotos(product, line.colorId);
   const href = productPath(product.slug);
 
   return (
@@ -42,9 +40,9 @@ export function CartLineItem({
       transition={{ duration: 0.4, ease: EASE, layout: { duration: 0.4, ease: EASE } }}
       className="relative flex gap-4 border-b border-tint/[0.07] py-5 last:border-0"
     >
-      {/* The photo repeats the name's link for pointer users; one stop for keyboards. */}
+      {/* The tile repeats the name's link for pointer users; one stop for keyboards. */}
       <Link href={href} onClick={onNavigate} tabIndex={-1} aria-hidden className="shrink-0 rounded-[2px]!">
-        <MerchImage photo={main} placeholder="xs" sizes="80px" className="aspect-[4/5] w-20" />
+        <ProductArt product={product} colorId={line.colorId} className="aspect-[4/5] w-20" />
       </Link>
 
       <div className="flex min-w-0 flex-1 flex-col">

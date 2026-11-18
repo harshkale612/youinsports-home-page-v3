@@ -37,7 +37,7 @@ export function RelatedProducts({ product }: { product: Product }) {
               viewport={{ once: true, margin: "0px 0px -8% 0px" }}
               transition={{ duration: 0.8, ease: EASE, delay: i * 0.06 }}
             >
-              <ProductCard product={item} source="related" sizes="(min-width: 1024px) 23vw, 48vw" />
+              <ProductCard product={item} source="related" />
             </motion.li>
           ))}
         </ul>

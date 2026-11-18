@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 import { PRODUCTS } from "@/data/merchandise/products";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { SHOP_GROUPS } from "@/data/merchandise/collections";
 import {
   DEFAULT_QUERY,
@@ -18,7 +17,7 @@ import {
 import { STORE_PATH, categoryPath, productPath, searchPath } from "@/features/merchandise/lib/routes";
 import { goToStoreSection } from "@/features/merchandise/lib/scroll";
 import { DialogCloseButton, ShopDialog } from "@/features/merchandise/ui/ShopDialog";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { ARROW_LINK, ARROW_LINK_ICON, ARROW_LINK_LINE, TYPE } from "@/features/merchandise/ui/styles";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -175,14 +174,10 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                         trackEvent("merch_product_viewed", { slug: product.slug, source: "search" });
                         onClose();
                       }}
-                      className="group/result block rounded-[2px]!"
+                      data-art-card
+                      className="block rounded-[2px]!"
                     >
-                      <MerchImage
-                        photo={getProductPhotos(product).main}
-                        sizes="(min-width: 1024px) 18vw, (min-width: 640px) 22vw, 44vw"
-                        className="aspect-[4/5]"
-                        mediaClassName="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/result:scale-[1.03]"
-                      />
+                      <ProductArt product={product} className="aspect-[4/5]" />
                       <span className={cn(TYPE.name, "mt-3 block")}>{product.shortName}</span>
                       <span className={cn(TYPE.price, "mt-0.5 block text-[0.88rem] text-muted")}>
                         {formatPrice(product.price)}

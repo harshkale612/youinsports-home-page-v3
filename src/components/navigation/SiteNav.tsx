@@ -29,6 +29,7 @@ export function SiteNav({
   status,
   actions,
   onSearch,
+  shopControls = true,
 }: {
   position?: "fixed" | "static";
   /** Shown in the middle of the bar below `lg`, where the links have folded away. */
@@ -37,6 +38,11 @@ export function SiteNav({
   actions?: React.ReactNode;
   /** Shows the search button when provided. */
   onSearch?: () => void;
+  /**
+   * Saved items and the bag. Off on the merchandise store's pages, whose own
+   * bar (right under this one) carries them.
+   */
+  shopControls?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -126,10 +132,12 @@ export function SiteNav({
 
           {/* Below 360px there isn't room for every control once the bar
               carries an action, so the toggle moves into the menu. */}
-          <ThemeToggle className="max-[359px]:hidden" />
+          {/* Its tooltip right-aligns: on wide screens the toggle is the bar's
+              last control, and a centred tooltip ran off the screen's edge. */}
+          <ThemeToggle tooltipAlign="end" className="max-[359px]:hidden" />
 
           {/* Saved items and the bag (in the store, or once the bag has items). */}
-          <ShopNavControls />
+          {shopControls && <ShopNavControls />}
 
           {actions}
 

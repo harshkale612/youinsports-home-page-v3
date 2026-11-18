@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { MerchPhoto } from "@/types/merchandise";
-import { CAMPAIGN_PHOTOS } from "@/data/merchandise/photos";
 import { getProduct } from "@/data/merchandise/products";
 import { formatPrice } from "@/features/merchandise/lib/catalog";
 import { SECTION_IDS, productPath } from "@/features/merchandise/lib/routes";
 import { handleSectionLink } from "@/features/merchandise/lib/scroll";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
 import { TYPE } from "@/features/merchandise/ui/styles";
 import { trackEvent } from "@/lib/analytics";
@@ -16,18 +14,23 @@ import { cn } from "@/lib/utils";
 
 const HEADLINE = ["Built for", "the game"];
 
+/** The two pieces the hero leads with, and the colourway each is shown in. */
+const HERO_PIECES = [
+  { slug: "performance-tee", colorId: "signal-orange" },
+  { slug: "training-hoodie", colorId: "graphite" },
+] as const;
+
 /** `animation-delay` for one step of the entrance. */
 const delay = (seconds: number) => ({ animationDelay: `${seconds}s` });
 
 /**
- * The store's opening. The photographs take most of the width (a pair of
- * campaign portraits side by side from tablets up, one on phones), with the
- * copy on a solid Midnight Navy panel beside them rather than over them, so
- * the words stay crisp whatever picture is there and no gradient sits on the
- * photograph. On desktop the section is about four-fifths of the screen tall.
+ * The store's opening: the copy on a solid Midnight Navy panel, and beside it
+ * two lead pieces as colour posters, their names set large (side by side from
+ * tablets up, one on phones). On desktop the section is about four-fifths of
+ * the screen tall.
  *
- * Entrance: the page-coloured shutters lift off the photographs one after
- * the other while the headline rises line by line. It runs on CSS keyframes
+ * Entrance: the page-coloured shutters lift off the posters one after the
+ * other while the headline rises line by line. It runs on CSS keyframes
  * (`store-*` in `globals.css`), so it plays from the server's HTML without
  * waiting for JavaScript; with reduced motion everything is simply there.
  */
@@ -36,8 +39,8 @@ export function StoreHero() {
     <section aria-labelledby="store-hero-title" className="relative">
       <div className="grid lg:h-[clamp(34rem,calc(80svh-1rem),54rem)] lg:grid-cols-12">
         <div className="grid md:grid-cols-2 lg:order-2 lg:col-span-7">
-          <HeroPhoto photo={CAMPAIGN_PHOTOS.hero} index={0} priority />
-          <HeroPhoto photo={CAMPAIGN_PHOTOS.heroSecondary} index={1} className="max-md:hidden" />
+          <HeroPoster piece={HERO_PIECES[0]} index={0} />
+          <HeroPoster piece={HERO_PIECES[1]} index={1} className="max-md:hidden" />
         </div>
 
         <div className="surface-navy relative flex flex-col justify-between gap-12 px-6 pt-10 pb-12 sm:px-10 md:pt-12 md:pb-14 lg:order-1 lg:col-span-5 lg:px-12 lg:pt-14 lg:pb-14 xl:px-16">
@@ -103,54 +106,44 @@ export function StoreHero() {
 }
 
 /**
- * One portrait: the shutter lifts, the photograph settles from a touch of
- * scale, and a small caption links straight to the piece it shows.
+ * One poster: a lead piece as a solid colour tile with its name set large.
+ * The shutter lifts, the tile settles from a touch of scale, and a small chip
+ * links straight to the piece.
  */
-function HeroPhoto({
-  photo,
+function HeroPoster({
+  piece,
   index,
-  priority = false,
   className,
 }: {
-  photo: MerchPhoto;
+  piece: (typeof HERO_PIECES)[number];
   index: number;
-  priority?: boolean;
   className?: string;
 }) {
-  const product = photo.product ? getProduct(photo.product) : undefined;
+  const product = getProduct(piece.slug);
+  if (!product) return null;
   const start = 0.15 + index * 0.16;
 
   return (
     <div className={cn("relative aspect-[4/5] overflow-hidden lg:aspect-auto lg:h-full", className)}>
       <div className="store-settle absolute inset-0" style={delay(start)}>
-        <MerchImage
-          photo={photo}
-          placeholder="lg"
-          priority={priority}
-          sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
-          className="absolute inset-0"
-        />
+        <ProductArt product={product} colorId={piece.colorId} tone="solid" className="absolute inset-0" />
       </div>
 
       {/* The shutter: the page colour lifting off the frame. */}
       <div aria-hidden className="store-shutter absolute inset-0 bg-void" style={delay(start)} />
 
-      {product && (
-        <div className="store-fade-up absolute bottom-4 left-4 md:bottom-5 md:left-5" style={delay(1 + index * 0.12)}>
-          <Link
-            href={productPath(product.slug)}
-            onClick={() => trackEvent("merch_product_viewed", { slug: product.slug, source: "hero" })}
-            className="group/tag flex items-center gap-3 rounded-[4px]! bg-[#f7f7f5]/92 py-2 pr-3 pl-3.5 text-[#17191c] backdrop-blur-md transition-colors duration-300 hover:bg-[#f7f7f5]"
-          >
-            <span className="font-display text-[0.8rem] font-medium">{product.shortName}</span>
-            <span className="tabular text-[0.8rem] text-[#4f545a]">{formatPrice(product.price)}</span>
-            <ArrowRight
-              aria-hidden
-              className="size-3.5 transition-transform duration-300 group-hover/tag:translate-x-0.5"
-            />
-          </Link>
-        </div>
-      )}
+      <div className="store-fade-up absolute top-4 right-4 md:top-5 md:right-5" style={delay(1 + index * 0.12)}>
+        <Link
+          href={productPath(product.slug)}
+          onClick={() => trackEvent("merch_product_viewed", { slug: product.slug, source: "hero" })}
+          className="group/tag flex items-center gap-2.5 rounded-[4px]! bg-[#f7f7f5]/92 py-2 pr-3 pl-3.5 text-[#17191c] backdrop-blur-md transition-colors duration-300 hover:bg-[#f7f7f5]"
+        >
+          <span className="sr-only">{product.shortName}, </span>
+          <span className="tabular font-display text-[0.8rem] font-medium">{formatPrice(product.price)}</span>
+          <span className="font-display text-[0.66rem] font-semibold tracking-[0.14em] uppercase">Shop</span>
+          <ArrowRight aria-hidden className="size-3.5 transition-transform duration-300 group-hover/tag:translate-x-0.5" />
+        </Link>
+      </div>
     </div>
   );
 }

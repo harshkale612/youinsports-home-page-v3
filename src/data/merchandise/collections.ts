@@ -33,8 +33,8 @@ export function getShopGroup(id: string): ShopGroup | undefined {
 
 /**
  * The "Shop by category" tiles, in order. Each opens the collection filtered
- * to its group; "Sports Essentials" opens the whole range. Their photographs
- * live in `CATEGORY_PHOTOS` in `photos.ts`.
+ * to its group; "Sports Essentials" opens the whole range. Each tile lists
+ * the products in its group by name.
  */
 export const CATEGORY_TILES: { id: CategoryTileId; label: string }[] = [
   { id: "apparel", label: "Apparel" },

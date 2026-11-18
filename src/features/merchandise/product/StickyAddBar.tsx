@@ -3,11 +3,10 @@
 import { useEffect, useState, type RefObject } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Product } from "@/types/merchandise";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { formatPrice, variantLabel } from "@/features/merchandise/lib/catalog";
 import type { Purchase } from "@/features/merchandise/hooks/usePurchase";
 import { StoreButton } from "@/features/merchandise/ui/StoreButton";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { EASE } from "@/features/merchandise/ui/styles";
 
 /**
@@ -28,7 +27,6 @@ export function StickyAddBar({
   watchRef: RefObject<HTMLElement | null>;
 }) {
   const [visible, setVisible] = useState(false);
-  const { main } = getProductPhotos(product, purchase.colorId);
 
   useEffect(() => {
     const target = watchRef.current;
@@ -76,7 +74,7 @@ export function StickyAddBar({
           className="fixed inset-x-0 bottom-0 z-40 border-t border-tint/10 bg-nav px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
         >
           <div className="mx-auto flex max-w-2xl items-center gap-3">
-            <MerchImage photo={main} placeholder="xs" sizes="44px" className="aspect-[4/5] w-11 shrink-0" />
+            <ProductArt product={product} colorId={purchase.colorId} className="aspect-[4/5] w-11 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-[0.9rem] font-semibold text-fg">{product.shortName}</p>
               <p className="tabular truncate text-[0.76rem] text-muted">

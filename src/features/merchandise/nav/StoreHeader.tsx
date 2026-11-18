@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Heart, Menu, Search, ShoppingBag } from "lucide-react";
-import { PRIMARY_LINKS, isSectionActive } from "@/components/navigation/links";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { STORE_NAV, WISHLIST_PATH } from "@/features/merchandise/lib/routes";
+import { Heart, Search, ShoppingBag } from "lucide-react";
+import { SiteNav } from "@/components/navigation/SiteNav";
+import { getShopGroup } from "@/data/merchandise/collections";
+import { STORE_NAV, STORE_PATH, WISHLIST_PATH } from "@/features/merchandise/lib/routes";
 import { handleStoreLink } from "@/features/merchandise/lib/scroll";
 import { LazyShopOverlays } from "@/features/merchandise/overlays/LazyShopOverlays";
-import { StoreMenu } from "@/features/merchandise/nav/StoreMenu";
 import { StoreSearch } from "@/features/merchandise/nav/StoreSearch";
-import { LogoMark } from "@/features/merchandise/ui/LogoLabel";
 import { BAR_ICON } from "@/features/merchandise/ui/styles";
 import { useCartCount } from "@/stores/cartStore";
 import { useWishlistCount } from "@/stores/wishlistStore";
@@ -22,26 +20,18 @@ import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 /**
- * The top of every store page: a slim row with the rest of the site, then
- * the store's own bar.
+ * The top of every store page: the site's main navbar, exactly as on every
+ * other page (wordmark home, the site's sections with Merchandise marked,
+ * the theme switch, the menu on phones), then the store's own bar under it.
  *
- * The site row ("Home · Products · Merchandise …", the same sections as the
- * site bar on every other page, Merchandise marked as here) scrolls away
- * with the page. The store bar below it stays: the official logo (which, as
- * everywhere on the site, goes home), the store's departments in the middle,
- * and search, saved items, the bag, the theme switch and the menu on the
- * right. Sticky, warm white (frosted) by day and night-navy after dark, with
- * a hairline once the page moves under it.
- *
- * Below `lg` the departments fold into the menu, which also lists the rest
- * of the site. Links that only change the collection's filter do it in place
- * on the store page.
+ * The main navbar scrolls away with the page; the store bar stays pinned:
+ * "Merchandise" on the left, the departments in the middle (the one the
+ * collection is filtered to is marked; a swipeable row on phones), and
+ * search, saved items and the bag on the right. The bag and saved items
+ * live here rather than in the main navbar, so they stay in reach.
  */
 export function StoreHeader() {
-  const [scrolled, setScrolled] = useState(false);
-  const siteRowRef = useRef<HTMLElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const cartCount = useCartCount();
   const savedCount = useWishlistCount();
@@ -52,57 +42,29 @@ export function StoreHeader() {
     hydrateShopStores();
   }, []);
 
-  useEffect(() => {
-    // The hairline appears once the site row has gone and the bar is pinned.
-    function onScroll() {
-      setScrolled(window.scrollY > (siteRowRef.current?.offsetHeight ?? 0) + 4);
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  function bag() {
-    openCart();
-    trackEvent("merch_cart_opened", { from: pathname });
-  }
-
   return (
     <>
-      <SiteRow ref={siteRowRef} pathname={pathname} />
-      <header
-        className={cn(
-          // A store dialog hides the scrollbar; its width comes back as padding
-          // so the bar's controls don't jump sideways.
-          "sticky top-0 z-50 border-b bg-nav pr-[var(--scroll-lock-gap,0px)] backdrop-blur-xl backdrop-saturate-150 transition-[border-color] duration-300",
-          scrolled ? "border-tint/10" : "border-transparent",
-        )}
+      <SiteNav position="static" shopControls={false} />
+
+      <div
+        // Under the main navbar's menu (z-50), which opens over it on phones.
+        // A store dialog hides the scrollbar; its width comes back as padding
+        // so the bar's controls don't jump sideways.
+        className="sticky top-0 z-40 border-y border-tint/10 bg-nav pr-[var(--scroll-lock-gap,0px)] backdrop-blur-xl backdrop-saturate-150"
       >
-        <div className="mx-auto grid h-14 max-w-[96rem] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 md:px-10 lg:h-16 lg:grid-cols-[1fr_auto_1fr] lg:px-14">
-          <Link href="/" aria-label="YouInSports home" className="justify-self-start rounded-[4px]!">
-            <LogoMark priority decorative imageClassName="h-[2rem] lg:h-[2.4rem]" />
+        <div className="mx-auto flex h-14 max-w-[96rem] items-center gap-3 pl-4 sm:pl-6 md:px-10 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-14">
+          <Link
+            href={STORE_PATH}
+            className="hidden justify-self-start rounded-[2px]! font-display text-[1.05rem] font-semibold tracking-[-0.015em] text-fg lg:block"
+          >
+            Merchandise
           </Link>
 
-          <nav aria-label="Store" className="hidden lg:block">
-            <ul className="flex items-center gap-0.5 xl:gap-1.5">
-              {STORE_NAV.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    onClick={(event) => {
-                      trackEvent("merch_cta_clicked", { target: link.label, from: "header" });
-                      handleStoreLink(event, link.href);
-                    }}
-                    className="block rounded-[4px]! px-3.5 py-2 text-[0.84rem] font-medium text-fg transition-colors duration-200 hover:bg-tint/[0.06]"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <Suspense fallback={<Departments active={null} />}>
+            <ActiveDepartments />
+          </Suspense>
 
-          <div className="flex items-center gap-0.5 justify-self-end sm:gap-1">
+          <div className="flex shrink-0 items-center gap-0.5 pr-2 sm:pr-4 md:pr-0 lg:justify-self-end">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -118,7 +80,7 @@ export function StoreHeader() {
               href={WISHLIST_PATH}
               aria-label={savedCount > 0 ? `Saved items, ${savedCount}` : "Saved items"}
               aria-current={pathname === WISHLIST_PATH ? "page" : undefined}
-              className={cn(BAR_ICON, "max-sm:hidden")}
+              className={BAR_ICON}
             >
               <Heart className="size-[1.15rem]" strokeWidth={1.7} aria-hidden />
               <Count value={savedCount} tone="quiet" />
@@ -126,7 +88,10 @@ export function StoreHeader() {
 
             <button
               type="button"
-              onClick={bag}
+              onClick={() => {
+                openCart();
+                trackEvent("merch_cart_opened", { from: pathname });
+              }}
               aria-label={cartCount > 0 ? `Open bag, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Open bag"}
               aria-expanded={cartOpen}
               aria-haspopup="dialog"
@@ -135,76 +100,62 @@ export function StoreHeader() {
               <ShoppingBag className="size-[1.15rem]" strokeWidth={1.7} aria-hidden />
               <Count value={cartCount} tone="bright" />
             </button>
-
-            <ThemeToggle
-              tooltipAlign="end"
-              className="size-10 border-transparent text-fg hover:border-transparent hover:bg-tint/[0.06] max-lg:hidden"
-            />
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
-              aria-haspopup="dialog"
-              aria-expanded={menuOpen}
-              className={BAR_ICON}
-            >
-              <Menu className="size-[1.15rem]" strokeWidth={1.7} aria-hidden />
-            </button>
           </div>
         </div>
 
         <StoreSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
-        <StoreMenu
-          open={menuOpen}
-          onClose={() => setMenuOpen(false)}
-          onOpenBag={() => {
-            setMenuOpen(false);
-            bag();
-          }}
-        />
         <LazyShopOverlays />
-      </header>
+      </div>
     </>
   );
 }
 
 /**
- * The rest of the YouInSports site, in one quiet row above the store bar.
- * On phones it scrolls sideways (fading at the edge to say so), with Home
- * always first in view.
+ * The departments, with the one the collection is filtered to marked. Reads
+ * the URL, so it renders inside Suspense; the fallback is the same row with
+ * nothing marked, which is also what the server's HTML shows.
  */
-function SiteRow({ pathname, ref }: { pathname: string; ref: React.Ref<HTMLElement> }) {
+function ActiveDepartments() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const category = pathname === STORE_PATH ? params.get("category") : null;
+  return <Departments active={(category && getShopGroup(category)?.label) || null} />;
+}
+
+function Departments({ active }: { active: string | null }) {
   return (
-    <nav ref={ref} aria-label="YouInSports" className="border-b border-tint/10 bg-[var(--store-band)]">
-      <div className="mx-auto max-w-[96rem] px-4 sm:px-6 md:px-10 lg:px-14">
-        <ul
-          className={cn(
-            "hide-scrollbar -mx-4 flex h-9 items-stretch gap-6 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:px-0 lg:gap-8",
-            "[mask-image:linear-gradient(90deg,black_calc(100%-2.5rem),transparent)] md:[mask-image:none]",
-          )}
-        >
-          {PRIMARY_LINKS.map((link) => {
-            const current = isSectionActive(pathname, link.href);
-            return (
-              <li key={link.href} className="flex shrink-0">
-                <Link
-                  href={link.href}
-                  aria-current={current ? "page" : undefined}
-                  className={cn(
-                    "relative flex items-center rounded-[2px]! text-[0.75rem] whitespace-nowrap transition-colors duration-200",
-                    current
-                      ? "font-semibold text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[var(--store-orange)]"
-                      : "font-medium text-muted hover:text-fg",
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+    <nav aria-label="Store" className="min-w-0 flex-1 lg:flex-none">
+      <ul
+        className={cn(
+          "hide-scrollbar -ml-3 flex items-center gap-0.5 overflow-x-auto xl:gap-1.5",
+          // Phones: the row scrolls under the icons, fading out before them.
+          "[mask-image:linear-gradient(90deg,black_calc(100%-2rem),transparent)] lg:ml-0 lg:overflow-visible lg:[mask-image:none]",
+        )}
+      >
+        {STORE_NAV.map((link) => {
+          const current = link.label === active;
+          return (
+            <li key={link.label} className="shrink-0">
+              <Link
+                href={link.href}
+                aria-current={current ? "true" : undefined}
+                onClick={(event) => {
+                  trackEvent("merch_cta_clicked", { target: link.label, from: "store-bar" });
+                  handleStoreLink(event, link.href);
+                }}
+                className={cn(
+                  "block rounded-[4px]! px-3 py-1.5 text-[0.84rem] whitespace-nowrap transition-colors duration-200 lg:px-3.5",
+                  current
+                    ? "bg-tint/[0.08] font-semibold text-fg"
+                    : "font-medium text-fg/75 hover:bg-tint/[0.05] hover:text-fg",
+                )}
+              >
+                {link.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

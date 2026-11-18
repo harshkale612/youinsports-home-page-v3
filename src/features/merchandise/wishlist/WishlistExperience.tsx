@@ -6,7 +6,6 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ArrowRight, Heart, X } from "lucide-react";
 import type { Product, WishlistItem } from "@/types/merchandise";
 import { getProduct } from "@/data/merchandise/products";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { StoreHeader } from "@/features/merchandise/nav/StoreHeader";
 import { Container } from "@/components/ui/Primitives";
 import { StoreButton, StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
@@ -14,13 +13,12 @@ import { categoryLabel, formatPrice } from "@/features/merchandise/lib/catalog";
 import { SHOP_ALL_PATH, STORE_PATH, productPath } from "@/features/merchandise/lib/routes";
 import { usePurchase } from "@/features/merchandise/hooks/usePurchase";
 import { Breadcrumbs } from "@/features/merchandise/ui/Breadcrumbs";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { ColorPicker, SizePicker } from "@/features/merchandise/ui/VariantPickers";
 import {
   ARROW_LINK,
   ARROW_LINK_ICON,
   ARROW_LINK_LINE,
-  CARD_IMAGE_SIZES,
   EASE,
   ICON_BUTTON,
   REVEAL,
@@ -107,7 +105,6 @@ function SavedProduct({ item, product }: { item: WishlistItem; product: Product 
   const purchase = usePurchase(product, { initialColorId: item.colorId, sizeFieldRef });
   const remove = useWishlistStore((state) => state.remove);
   const announce = useShopUi((state) => state.announce);
-  const { main } = getProductPhotos(product, purchase.colorId);
   const href = productPath(product.slug);
 
   function moveToBag() {
@@ -127,7 +124,7 @@ function SavedProduct({ item, product }: { item: WishlistItem; product: Product 
     >
       <div className="relative">
         <Link href={href} tabIndex={-1} aria-hidden className="block rounded-[2px]!">
-          <MerchImage photo={main} sizes={CARD_IMAGE_SIZES} className="aspect-[4/5]" />
+          <ProductArt product={product} colorId={purchase.colorId} className="aspect-[4/5]" />
         </Link>
         <button
           type="button"

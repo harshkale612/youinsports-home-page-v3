@@ -17,12 +17,12 @@ import { StickyAddBar } from "@/features/merchandise/product/StickyAddBar";
 import { trackEvent } from "@/lib/analytics";
 
 /**
- * A product page: photographs on the left, the purchase panel on the right
- * (stacked on phones), then four related pieces.
+ * A product page: the product's tile on the left, the purchase panel on the
+ * right (stacked on phones), then four related pieces.
  *
  * The colour, size and quantity live here, above the gallery and the
- * panel, because the gallery follows the chosen colour and the phone's
- * sticky add bar shares the panel's choices.
+ * panel, because the gallery shows (and can change) the chosen colour and the
+ * phone's sticky add bar shares the panel's choices.
  */
 export function ProductExperience({ slug }: { slug: string }) {
   const product = getProduct(slug);
@@ -55,11 +55,10 @@ function ProductView({ product }: { product: Product }) {
           />
 
           <div className="mt-5 grid gap-10 md:mt-7 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-            {/* Keyed by colour: a new colour starts the gallery from its cover. */}
             <ProductGallery
-              key={purchase.colorId}
               product={product}
               colorId={purchase.colorId}
+              onColorChange={purchase.setColorId}
               className="lg:col-span-7"
             />
             <PurchasePanel

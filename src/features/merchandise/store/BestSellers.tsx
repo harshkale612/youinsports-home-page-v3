@@ -23,8 +23,6 @@ const TITLE = "Best sellers";
 
 const PRODUCTS_IN_ORDER = sortByRank(PRODUCTS);
 
-const CARD_SIZES = "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, (min-width: 640px) 42vw, 68vw";
-
 /**
  * Product first, Tesla-style: the collection as one horizontal rail of
  * quiet cards, four across on desktop with the next one peeking in, a swipe
@@ -121,7 +119,7 @@ export function BestSellers() {
             transition={{ duration: 0.8, ease: EASE, delay: Math.min(i, 4) * 0.06 }}
             className="w-[68%] shrink-0 snap-start sm:w-[42%] md:w-[30.5%] lg:w-[calc((100%-4.5rem)/4)]"
           >
-            <ProductCard product={product} source="best-sellers" sizes={CARD_SIZES} />
+            <ProductCard product={product} source="best-sellers" />
           </motion.li>
         ))}
       </ul>

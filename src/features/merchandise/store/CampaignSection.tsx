@@ -1,26 +1,24 @@
 "use client";
 
 import { motion } from "motion/react";
-import { CAMPAIGN_PHOTOS } from "@/data/merchandise/photos";
 import { SECTION_IDS } from "@/features/merchandise/lib/routes";
 import { handleSectionLink } from "@/features/merchandise/lib/scroll";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
 import { StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
 import { EASE, REVEAL, TYPE } from "@/features/merchandise/ui/styles";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
+/** The sports the campaign speaks to, from its brief. */
+const DISCIPLINES = ["Football", "Cricket", "Basketball", "Running", "Training"];
+
 /**
- * The campaign: one wide photograph running off the left edge of the screen,
- * the line and the way back into the collection beside it (below it on
- * phones and tablets), like a magazine spread. Words never sit on the
- * photograph, so it can be any picture.
+ * The campaign: a charcoal panel running off the left edge of the screen with
+ * the sports stacked in large type, alternately solid and outlined, the last
+ * in orange; the line and the way back into the collection beside it (below
+ * it on phones and tablets), like a magazine spread.
  *
- * Why not edge to edge: today's campaign photograph is a 744 px concept
- * image, and stretched across a desktop screen it turns visibly soft. Held
- * to about three-fifths of the width it stays close to its own size. With
- * real campaign photography (2880 px or wider), make the photograph span all
- * twelve columns and set the copy beneath it.
+ * The type is sized against both sides of the panel (container units), so
+ * the five lines always fit, whatever its shape at each width.
  */
 export function CampaignSection() {
   return (
@@ -30,28 +28,29 @@ export function CampaignSection() {
       className="scroll-mt-16 pb-[clamp(4.5rem,9vw,8.5rem)]"
     >
       <div className="grid lg:grid-cols-12 lg:items-center">
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={{ duration: 1, ease: EASE }}
-          className="relative overflow-hidden lg:col-span-7"
-        >
-          <motion.div
-            initial={{ scale: 1.06 }}
-            whileInView={{ scale: 1 }}
-            viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-            transition={{ duration: 1.8, ease: EASE }}
-          >
-            <MerchImage
-              photo={CAMPAIGN_PHOTOS.campaign}
-              placeholder="lg"
-              ratio="2:1"
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[2/1]"
-            />
-          </motion.div>
-        </motion.div>
+        <div className="relative overflow-hidden bg-[#17191c] text-[#f7f7f5] lg:col-span-7">
+          <div className="relative aspect-[4/5] [container-type:size] sm:aspect-[16/9] lg:aspect-[2/1]">
+            <ul aria-label="Every discipline" className="absolute inset-[6cqmin] flex flex-col justify-end">
+              {DISCIPLINES.map((sport, i) => (
+                <motion.li
+                  key={sport}
+                  initial={{ opacity: 0, x: "-6%" }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+                  transition={{ duration: 0.9, ease: EASE, delay: 0.08 * i }}
+                  className={cn(
+                    "font-display font-bold whitespace-nowrap uppercase leading-[0.92] tracking-[-0.03em]",
+                    i % 2 === 1 && "text-transparent [-webkit-text-stroke:1.5px_#f7f7f5]",
+                    i === DISCIPLINES.length - 1 && "text-[var(--store-orange)]",
+                  )}
+                  style={{ fontSize: "min(11.5cqw, 16cqh)" }}
+                >
+                  {sport}
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
         <div className="px-6 pt-10 sm:px-10 md:pt-12 lg:col-span-5 lg:pt-0 lg:pr-[max(3.5rem,calc((100vw-96rem)/2+3.5rem))] lg:pl-14 xl:pl-20">
           <motion.p {...REVEAL} className={cn(TYPE.eyebrow, "flex items-center gap-3")}>

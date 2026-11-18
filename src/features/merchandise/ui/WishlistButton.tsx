@@ -9,8 +9,8 @@ import { BUTTON, ICON_BUTTON } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
 const APPEARANCE = {
-  /** Over a product photograph: the heart alone. */
-  bare: "relative inline-flex size-10 shrink-0 items-center justify-center rounded-full! text-[#17191c] transition-[color,scale] duration-300 hover:text-[#0c2b3d] active:scale-90",
+  /** Over a product tile: the heart alone, in the page's ink. */
+  bare: "relative inline-flex size-10 shrink-0 items-center justify-center rounded-full! text-fg/75 transition-[color,scale] duration-300 hover:text-fg active:scale-90",
   /** A round control with a light ground. */
   icon: ICON_BUTTON,
   /** Beside an "Add to bag" button: the same shape, outlined. */
@@ -19,9 +19,7 @@ const APPEARANCE = {
 
 /**
  * The heart. Filled orange once saved, with a small beat as it fills;
- * `aria-pressed` carries the state for screen readers. Over a photograph
- * (`bare`) its ink is fixed charcoal, because the studio grey behind it is
- * the same in both themes.
+ * `aria-pressed` carries the state for screen readers.
  */
 export function WishlistButton({
   product,
@@ -56,7 +54,7 @@ export function WishlistButton({
       className={cn(
         APPEARANCE[appearance],
         withLabel && "gap-2.5",
-        saved && (appearance === "bare" ? "text-[#e2561c] hover:text-[#c4450f]" : "text-orange-strong"),
+        saved && (appearance === "bare" ? "text-[var(--store-orange)] hover:text-[var(--store-orange)]" : "text-orange-strong"),
         className,
       )}
     >

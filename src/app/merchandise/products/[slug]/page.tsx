@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoreFooter } from "@/features/merchandise/nav/StoreFooter";
 import { PRODUCTS, getProduct } from "@/data/merchandise/products";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { productPath } from "@/features/merchandise/lib/routes";
 import { jsonLd, productJsonLd } from "@/features/merchandise/lib/seo";
 import { ProductExperience } from "@/features/merchandise/product/ProductExperience";
@@ -17,7 +16,6 @@ export async function generateMetadata(props: PageProps<"/merchandise/products/[
   const product = getProduct(slug);
   if (!product) return { title: "Product not found" };
 
-  const { main } = getProductPhotos(product);
   const description = `${product.summary} The ${product.name}, from the official YouInSports collection.`;
   return {
     title: product.shortName,
@@ -28,7 +26,6 @@ export async function generateMetadata(props: PageProps<"/merchandise/products/[
       description,
       url: productPath(product.slug),
       type: "website",
-      ...(main.src ? { images: [{ url: main.src, alt: main.alt }] } : {}),
     },
   };
 }

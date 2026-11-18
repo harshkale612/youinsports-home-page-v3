@@ -5,12 +5,11 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Product } from "@/types/merchandise";
 import { getProduct } from "@/data/merchandise/products";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { categoryLabel, formatPrice } from "@/features/merchandise/lib/catalog";
 import { productPath } from "@/features/merchandise/lib/routes";
 import { usePurchase } from "@/features/merchandise/hooks/usePurchase";
 import { StoreButton } from "@/features/merchandise/ui/StoreButton";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { DialogCloseButton, ShopDialog } from "@/features/merchandise/ui/ShopDialog";
 import { ColorPicker, QuantityStepper, SizePicker } from "@/features/merchandise/ui/VariantPickers";
 import { WishlistButton } from "@/features/merchandise/ui/WishlistButton";
@@ -45,7 +44,6 @@ export function QuickView() {
 function QuickViewContent({ product, onClose }: { product: Product; onClose: () => void }) {
   const sizeFieldRef = useRef<HTMLDivElement>(null);
   const purchase = usePurchase(product, { sizeFieldRef });
-  const { main } = getProductPhotos(product, purchase.colorId);
 
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -53,10 +51,11 @@ function QuickViewContent({ product, onClose }: { product: Product; onClose: () 
 
       <div className="grid sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <div className="p-4 pb-0 sm:p-6 sm:pr-3">
-          <MerchImage
-            photo={main}
-            placeholder="md"
-            sizes="(min-width: 640px) 40vw, 80vw"
+          <ProductArt
+            product={product}
+            colorId={purchase.colorId}
+            tone="solid"
+            showColor
             className="mx-auto aspect-[4/5] w-full max-w-[calc(40dvh*0.8)] sm:max-w-none"
           />
         </div>

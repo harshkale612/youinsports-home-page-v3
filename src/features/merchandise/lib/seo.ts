@@ -1,15 +1,15 @@
 import type { Product } from "@/types/merchandise";
 import { SITE_URL } from "@/data/faq";
 import { BRAND, PRODUCTS } from "@/data/merchandise/products";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { categoryLabel } from "@/features/merchandise/lib/catalog";
 import { STORE_PATH, categoryPath, productPath } from "@/features/merchandise/lib/routes";
 
 /**
  * Structured data for the store's pages.
  *
- * Products are described as products — name, brand, category, picture once
- * there is one — but without `offers`: nothing can be bought yet, and prices
+ * Products are described as products — name, brand, category — with no
+ * picture while the store shows name tiles instead of photographs, and
+ * without `offers`: nothing can be bought yet, and prices
  * or availability published to search engines before launch would be
  * claims the store can't honour. Add `offers` when checkout is real.
  */
@@ -42,7 +42,6 @@ export function storeJsonLd() {
 }
 
 export function productJsonLd(product: Product) {
-  const { main } = getProductPhotos(product);
   return [
     {
       "@context": "https://schema.org",
@@ -53,7 +52,6 @@ export function productJsonLd(product: Product) {
       category: categoryLabel(product.category),
       brand: { "@type": "Brand", name: BRAND },
       url: absoluteUrl(productPath(product.slug)),
-      ...(main.src ? { image: absoluteUrl(main.src) } : {}),
     },
     {
       "@context": "https://schema.org",

@@ -2,7 +2,8 @@
  * The merchandise store's data model.
  *
  * Products, colourways and size charts live in `src/data/merchandise/products.ts`;
- * every photograph slot lives in `src/data/merchandise/photos.ts`. Components
+ * the photograph slots in `photos.ts` are kept but not in use (the store shows
+ * name tiles instead). Components
  * only ever read these shapes, so swapping demo data for an inventory API later
  * means producing the same objects from a fetch instead of a file.
  */

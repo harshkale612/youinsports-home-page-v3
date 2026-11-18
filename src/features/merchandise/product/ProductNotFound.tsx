@@ -4,7 +4,6 @@ import { motion, MotionConfig } from "motion/react";
 import { Container } from "@/components/ui/Primitives";
 import { SHOP_ALL_PATH, STORE_PATH } from "@/features/merchandise/lib/routes";
 import { StoreHeader } from "@/features/merchandise/nav/StoreHeader";
-import { LogoLabel } from "@/features/merchandise/ui/LogoLabel";
 import { StoreButtonLink } from "@/features/merchandise/ui/StoreButton";
 import { REVEAL, TYPE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
@@ -16,10 +15,7 @@ export function ProductNotFound() {
       <StoreHeader />
       <main data-store className="relative flex min-h-[72svh] items-center overflow-x-clip py-24">
         <Container className="flex flex-col items-center text-center">
-          <motion.div {...REVEAL}>
-            <LogoLabel size="md" decorative />
-          </motion.div>
-          <motion.p {...REVEAL} transition={{ ...REVEAL.transition, delay: 0.06 }} className={cn(TYPE.eyebrow, "mt-10")}>
+          <motion.p {...REVEAL} className={TYPE.eyebrow}>
             Merchandise · 404
           </motion.p>
           <motion.h1 {...REVEAL} transition={{ ...REVEAL.transition, delay: 0.12 }} className={cn(TYPE.section, "mt-5")}>

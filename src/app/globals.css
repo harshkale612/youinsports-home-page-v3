@@ -616,7 +616,7 @@ body {
 /* -- Merchandise store ------------------------------------------------ */
 
 /* The store's own palette, from its brief: warm white and soft grey for the
-   page and the photographs, charcoal type, Midnight Navy for the few solid
+   page and the product tiles, charcoal type, Midnight Navy for the few solid
    brand surfaces, orange kept for the actions that matter. */
 :root {
   --store-navy: #0c2b3d;
@@ -626,24 +626,15 @@ body {
 
 :root,
 [data-theme="dark"] {
-  /* Behind a product photograph while it loads (the photographs carry their
-     own studio grey, so the frame matches them in both themes). */
-  --store-photo: #d9d4d0;
   /* The footer: a shade deeper than the navy panels so it closes the page. */
   --store-footer: #061924;
-  /* A quiet alternate band (toolbar strips, the newsletter). */
+  /* A quiet alternate band (toolbar strips, notes). */
   --store-band: #06121b;
-  /* The plate behind the logo artwork: its navy "SPORTS" needs a light
-     ground on the night page. */
-  --logo-plate: #f7f7f5;
 }
 
 [data-theme="light"] {
-  --store-photo: #eceae6;
   --store-footer: var(--store-navy);
   --store-band: #efeeea;
-  /* By day the artwork sits straight on the page. */
-  --logo-plate: transparent;
 }
 
 /* In daylight the store wears the brief's palette instead of the site's
@@ -691,6 +682,60 @@ body {
 
 .surface-footer {
   background-color: var(--store-footer);
+}
+
+/* -- Product name tiles ---------------------------------------------- */
+
+/* The store shows each product as its name, set large on a wash of the
+   colourway being shown, in place of photography (`ui/ProductArt.tsx`).
+   Each tile sets `--art-swatch-base` and `--art-ink-base`; when another colour
+   is picked they change, and because these two properties are registered as
+   colours the browser animates the tile into the new one. */
+@property --art-swatch {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0c2b3d;
+}
+
+@property --art-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #17191c;
+}
+
+.product-art {
+  --art-swatch: var(--art-swatch-base);
+  --art-ink: var(--art-ink-base);
+  /* Night: a deep wash of the colourway, pale type tinted with it. */
+  background-color: color-mix(in oklab, var(--art-swatch) 30%, #101b23);
+  color: color-mix(in oklab, var(--art-swatch) 22%, #f4f7fc);
+  transition:
+    --art-swatch 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    --art-ink 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] .product-art {
+  /* Day: the brief's soft grey washed with the colourway; type in the
+     colourway itself where it is dark enough to read, charcoal otherwise. */
+  background-color: color-mix(in oklab, var(--art-swatch) 12%, #eceae6);
+  color: var(--art-ink);
+}
+
+/* Solid: the colourway itself, the same in both themes (the hero's posters). */
+.product-art.product-art-solid {
+  background-color: var(--art-swatch);
+  color: var(--art-ink);
+}
+
+.product-art-type {
+  transform-origin: 0 100%;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  [data-art-card]:hover .product-art-type {
+    transform: scale(1.03);
+  }
 }
 
 /* The store hero's entrance, in CSS so it plays from the server's HTML

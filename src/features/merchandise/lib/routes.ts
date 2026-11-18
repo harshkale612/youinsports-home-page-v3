@@ -47,13 +47,3 @@ export const STORE_NAV = [
   { label: "Accessories", href: categoryPath("accessories") },
   { label: "Collection", href: `${STORE_PATH}#${SECTION_IDS.campaign}` },
 ] as const;
-
-/** The rest of the site, for the store's menu and footer. */
-export const SITE_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Products", href: "/products" },
-  { label: "YouInSports Foundation", href: "/foundation" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
-  { label: "FAQ", href: "/faq" },
-] as const;

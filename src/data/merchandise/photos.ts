@@ -1,6 +1,12 @@
 import type { CampaignPhotoId, CategoryTileId, MerchPhoto, Product, ProductPhotos } from "@/types/merchandise";
 
 /**
+ * NOT IN USE: since 2026-11-18 the store shows each product as a designed
+ * name tile (`ui/ProductArt.tsx`) instead of a photograph, at the owner's
+ * request, and nothing imports this file. It is kept, with the files under
+ * `public/merchandise/`, so real photography can return later: see
+ * "Photography" in this folder's README.
+ *
  * Every photograph in the merchandise store, in one place.
  *
  * Each slot starts as `src: null`, which renders a designed placeholder at the

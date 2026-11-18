@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { getProductPhotos } from "@/data/merchandise/photos";
 import { formatPrice, itemCount, variantLabel } from "@/features/merchandise/lib/catalog";
 import { CartTotals, DemoStoreNote } from "@/features/merchandise/cart/CartTotals";
-import { MerchImage } from "@/features/merchandise/ui/MerchImage";
+import { ProductArt } from "@/features/merchandise/ui/ProductArt";
 import { PANEL } from "@/features/merchandise/ui/styles";
 import { cartSubtotal, resolveCartLines, useCartStore } from "@/stores/cartStore";
 import { useShopUi } from "@/stores/shopUiStore";
@@ -42,12 +41,7 @@ export function OrderSummary({ className, headingId = "order-summary-title" }: {
         {items.map(({ line, product, color, lineTotal }) => (
           <li key={line.key} className="flex items-center gap-4 py-4 first:pt-0">
             <div className="relative shrink-0">
-              <MerchImage
-                photo={getProductPhotos(product, line.colorId).main}
-                placeholder="xs"
-                sizes="56px"
-                className="aspect-[4/5] w-14"
-              />
+              <ProductArt product={product} colorId={line.colorId} className="aspect-[4/5] w-14" />
               <span className="tabular absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-fg px-1 font-display text-[0.62rem] font-bold text-void">
                 <span className="sr-only">Quantity </span>
                 {line.quantity}

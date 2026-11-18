@@ -10,7 +10,6 @@ import {
   WISHLIST_PATH,
 } from "@/features/merchandise/lib/routes";
 import { handleStoreLink } from "@/features/merchandise/lib/scroll";
-import { LogoMark } from "@/features/merchandise/ui/LogoLabel";
 import { TYPE } from "@/features/merchandise/ui/styles";
 import { cn } from "@/lib/utils";
 
@@ -54,9 +53,9 @@ const GROUPS: { title: string; links: { label: string; href: string }[] }[] = [
 ];
 
 /**
- * The store's footer, in deep Midnight Navy in both themes: the official
- * logo on its plate, four short columns of links, and the line that says
- * plainly that the store is a demo.
+ * The store's footer, in deep Midnight Navy in both themes: the store's name,
+ * four short columns of links, and the line that says plainly that the store
+ * is a demo.
  */
 export function StoreFooter() {
   return (
@@ -64,10 +63,10 @@ export function StoreFooter() {
       <Container className="pt-16 pb-10 md:pt-20 lg:pt-24">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-4">
-            <Link href="/" aria-label="YouInSports home" className="inline-block rounded-[4px]!">
-              <LogoMark ground="plate" decorative imageClassName="h-11" className="px-2.5 py-2" />
-            </Link>
-            <p className="mt-6 max-w-[30ch] text-[0.92rem] leading-relaxed text-muted">
+            <p className="font-display text-[1.35rem] leading-tight font-semibold tracking-[-0.02em] text-fg">
+              YouInSports <span className="text-muted">Merchandise</span>
+            </p>
+            <p className="mt-4 max-w-[30ch] text-[0.92rem] leading-relaxed text-muted">
               Official YouInSports merchandise, for everyone who lives and breathes sport.
             </p>
           </div>
