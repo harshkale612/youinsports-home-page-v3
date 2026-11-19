@@ -31,9 +31,9 @@ function saturation(hex: string) {
  * navy-charcoal, whichever reads. On a tint (daylight): the colourway itself
  * when it is dark enough (navy, graphite), a deepened version of a vivid one
  * (orange), charcoal for the light ones. At night tints use pale type, set
- * in CSS.
+ * in CSS. The hero's swing tags use the `solid` pairing too.
  */
-function inkFor(hex: string, tone: Tone) {
+export function inkFor(hex: string, tone: Tone) {
   const l = luminance(hex);
   if (tone === "solid") return l < 0.2 ? "#f7f7f5" : "#0f1a22";
   if (l < 0.1) return hex;

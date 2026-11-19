@@ -738,20 +738,142 @@ body {
   }
 }
 
+/* -- Store hero: the tag rail ---------------------------------------- */
+
+/* The studio the hero's swing tags hang in (`store/HeroTagRail.tsx`): the
+   page colour, a pool of light falling where the tags hang, and a warm
+   bounce off the orange one. It ends in the page colour, so the hero runs
+   into the page below without a seam. */
+.store-stage {
+  background:
+    radial-gradient(46% 72% at 71% -8%, rgb(44 104 140 / 0.36), transparent 72%),
+    radial-gradient(26% 38% at 58% 62%, rgb(240 107 40 / 0.09), transparent 72%),
+    var(--color-void);
+  --tag-shadow: drop-shadow(0 28px 30px rgb(0 0 0 / 0.5)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.32));
+  --tag-shadow-lift: drop-shadow(0 38px 38px rgb(0 0 0 / 0.55)) drop-shadow(0 8px 10px rgb(0 0 0 / 0.32));
+  --tag-cord: rgb(255 255 255 / 0.42);
+}
+
+[data-theme="light"] .store-stage {
+  background:
+    radial-gradient(46% 72% at 71% -8%, #ffffff, transparent 72%),
+    radial-gradient(26% 38% at 58% 62%, rgb(240 107 40 / 0.07), transparent 72%),
+    linear-gradient(180deg, #ecebe6, var(--color-void) 88%);
+  --tag-shadow: drop-shadow(0 26px 26px rgb(23 25 28 / 0.15)) drop-shadow(0 5px 7px rgb(23 25 28 / 0.12));
+  --tag-shadow-lift: drop-shadow(0 36px 34px rgb(23 25 28 / 0.2)) drop-shadow(0 7px 9px rgb(23 25 28 / 0.12));
+  --tag-cord: rgb(23 25 28 / 0.4);
+}
+
+/* Fine grain over the stage, so the light reads as light on a surface
+   rather than a flat gradient. */
+.store-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+[data-theme="light"] .store-grain {
+  opacity: 0.32;
+}
+
+/* Where each tag hangs. The rail is a size container; every tag reads its
+   place from inline variables: `--n-*` on phones (three tags), `--w-*` from
+   tablets up (four). x is the left edge, cord how far below the top it
+   hangs, size a scale of the standard tag. The standard tag is capped by
+   the rail's height as well as its width, so the longest cord plus the
+   biggest tag always fit, however wide and short the screen. */
+.hero-tag-slot {
+  --tag-w: calc(var(--n-size, 1) * min(33cqw, 38cqh));
+  --cord: var(--n-cord, 0cqh);
+  position: absolute;
+  top: 0;
+  left: var(--n-x, 0cqw);
+  width: var(--tag-w);
+}
+
+@media (min-width: 48rem) {
+  .hero-tag-slot {
+    --tag-w: calc(var(--w-size, 1) * min(23.5cqw, 31cqh));
+    --cord: var(--w-cord, 0cqh);
+    left: var(--w-x, 0cqw);
+  }
+}
+
+/* The cord: from above the top of the hero down onto the tag, where it
+   threads into the hole. Drawn over the tag, so it meets the eyelet. */
+.hero-tag-cord {
+  position: absolute;
+  z-index: 2;
+  top: -8rem;
+  left: 50%;
+  width: 1.5px;
+  height: calc(8rem + var(--cord) + var(--tag-w) * 0.074);
+  translate: -50% 0;
+  background: linear-gradient(180deg, transparent, var(--tag-cord) 8rem);
+  pointer-events: none;
+}
+
+/* A swing tag in card stock: the top corners cut away at 45°, a hole
+   punched through (the stage shows through it), a metal eyelet around the
+   hole, and light falling across the card from the top left. The tag is
+   10:17, so the hole's ellipse radii (4.2% of the width, 2.47% of the
+   height) make a circle. */
+.hang-tag {
+  position: relative;
+  aspect-ratio: 10 / 17;
+  background-color: var(--tag-bg);
+  color: var(--tag-ink);
+  border-radius: 0 0 5px 5px;
+  clip-path: polygon(15% 0, 85% 0, 100% 8.82%, 100% 100%, 0 100%, 0 8.82%);
+  mask: radial-gradient(4.2% 2.47% at 50% 6.76%, #0000 88%, #000 100%);
+}
+
+.hang-tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(162deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 34%, rgb(0 0 0 / 0) 62%, rgb(0 0 0 / 0.14));
+  pointer-events: none;
+}
+
+.hang-tag-eyelet {
+  position: absolute;
+  top: 6.76%;
+  left: 50%;
+  width: 13%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, #fbfbf9, #a7acb1 22%, #eeeeeb 46%, #8e939a 72%, #fbfbf9);
+  mask: radial-gradient(closest-side, #0000 calc(64.6% - 0.5px), #000 64.6%);
+  box-shadow: inset 0 0 0 0.6px rgb(0 0 0 / 0.28);
+}
+
+.hang-tag-shadow {
+  filter: var(--tag-shadow);
+  transition: filter 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hang-tag-lift {
+  transform-origin: 50% 6.76%;
+  transition: scale 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) {
+  .hero-tag-link:hover .hang-tag-shadow {
+    filter: var(--tag-shadow-lift);
+  }
+
+  .hero-tag-link:hover .hang-tag-lift {
+    scale: 1.035;
+  }
+}
+
 /* The store hero's entrance, in CSS so it plays from the server's HTML
    without waiting for the page's JavaScript. Each element's resting style
    is its final state and the keyframes run from the start state, so with
    reduced motion (`animation: none`) everything is simply in place. */
-@keyframes store-shutter {
-  from { transform: translateY(0); }
-  to { transform: translateY(-101%); }
-}
-
-@keyframes store-settle {
-  from { transform: scale(1.07); }
-  to { transform: scale(1); }
-}
-
 @keyframes store-rise {
   from { transform: translateY(105%); }
   to { transform: translateY(0); }
@@ -762,13 +884,44 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.store-shutter {
-  transform: translateY(-101%);
-  animation: store-shutter 1.1s cubic-bezier(0.77, 0, 0.18, 1) both;
+@keyframes store-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
-.store-settle {
-  animation: store-settle 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+@keyframes store-pop {
+  0% { transform: scale(0); }
+  55% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* A tag lowered on its cord: it comes down from above the hero, dips a
+   touch as the cord takes its weight, and swings itself still. `--swing`
+   (1 or -1) sets which way it swings first. */
+@keyframes store-tag-drop {
+  0% {
+    transform: translateY(-115%) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.33, 0.7, 0.4, 1);
+  }
+  44% {
+    transform: translateY(1.4%) rotate(calc(var(--swing, 1) * -2.6deg));
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    transform: translateY(-0.5%) rotate(calc(var(--swing, 1) * 1.9deg));
+    animation-timing-function: ease-in-out;
+  }
+  74% {
+    transform: translateY(0) rotate(calc(var(--swing, 1) * -1.1deg));
+    animation-timing-function: ease-in-out;
+  }
+  87% {
+    transform: translateY(0) rotate(calc(var(--swing, 1) * 0.45deg));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
 }
 
 .store-rise {
@@ -779,12 +932,32 @@ body {
   animation: store-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.store-draw {
+  transform-origin: 0 50%;
+  animation: store-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.store-pop {
+  animation: store-pop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.store-tag-drop {
+  transform-origin: 50% 0;
+  animation: store-tag-drop 2.3s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .store-shutter,
-  .store-settle,
   .store-rise,
-  .store-fade-up {
+  .store-fade-up,
+  .store-draw,
+  .store-pop,
+  .store-tag-drop {
     animation: none !important;
+  }
+
+  .hang-tag-shadow,
+  .hang-tag-lift {
+    transition: none;
   }
 }
 

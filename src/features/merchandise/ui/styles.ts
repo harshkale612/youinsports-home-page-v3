@@ -26,7 +26,7 @@ export const REVEAL = {
  */
 export const TYPE = {
   /** The store hero's headline. */
-  hero: "text-[clamp(3rem,13vw,4.75rem)] md:text-[clamp(3.75rem,8vw,5.5rem)] lg:text-[clamp(3.5rem,5.4vw,5.75rem)] font-display font-bold uppercase leading-[0.9] tracking-[-0.03em]",
+  hero: "text-[clamp(3rem,13vw,4.75rem)] md:text-[clamp(3.75rem,8vw,5.5rem)] lg:text-[clamp(3.5rem,5.9vw,6.5rem)] font-display font-bold uppercase leading-[0.9] tracking-[-0.03em]",
   /** Section headlines: "BEST SELLERS", "MADE TO MOVE. BUILT TOGETHER." */
   section:
     "text-[clamp(1.9rem,3.6vw,3.1rem)] font-display font-bold uppercase leading-[0.96] tracking-[-0.022em] text-balance",
