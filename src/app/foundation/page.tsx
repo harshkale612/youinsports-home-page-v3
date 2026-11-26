@@ -1,21 +1,36 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/navigation/Footer";
-import { ComingSoonPage } from "@/features/coming-soon/ComingSoonPage";
-import { FoundationMotif } from "@/features/coming-soon/motifs/FoundationMotif";
+import { FoundationExperience } from "@/features/foundation/FoundationExperience";
+import { resolveFoundationPhotos } from "@/features/foundation/resolve-photos";
+
+const TITLE = "YouInSports Foundation | Supporting Athletes and Their Dreams";
+const DESCRIPTION =
+  "Discover how the YouInSports Foundation supports talented athletes through opportunities, connections, visibility, and support for their sporting journeys.";
 
 export const metadata: Metadata = {
-  title: "YouInSports Foundation",
-  description: "The YouInSports Foundation, backing amateur athletes at every stage of their journey. Coming soon.",
+  // The full title as written, not run through the site's "— YouInSports" template.
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/foundation" },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: "/foundation",
+    siteName: "YouInSports",
+    type: "website",
+    locale: "en",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 export default function FoundationPage() {
   return (
     <>
-      <ComingSoonPage
-        eyebrow="YouInSports Foundation"
-        description="Backing amateur athletes whose talent deserves a chance to go further. More on how we'll help is coming soon."
-        visual={<FoundationMotif />}
-      />
+      <FoundationExperience photos={resolveFoundationPhotos()} />
       <Footer />
     </>
   );

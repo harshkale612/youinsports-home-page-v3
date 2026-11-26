@@ -32,6 +32,7 @@ const GROUPS = [
     title: "Platform",
     links: [
       { label: "About", href: "/about" },
+      { label: "Foundation", href: "/foundation" },
       { label: "FAQ", href: "/faq" },
     ],
   },

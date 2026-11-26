@@ -765,15 +765,18 @@ body {
 }
 
 /* Fine grain over the stage, so the light reads as light on a surface
-   rather than a flat gradient. */
-.store-grain {
+   rather than a flat gradient. The Foundation's photo placeholders wear it
+   as `film-grain`. */
+.store-grain,
+.film-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
   mix-blend-mode: overlay;
   opacity: 0.22;
 }
 
-[data-theme="light"] .store-grain {
+[data-theme="light"] .store-grain,
+[data-theme="light"] .film-grain {
   opacity: 0.32;
 }
 
@@ -958,6 +961,122 @@ body {
   .hang-tag-shadow,
   .hang-tag-lift {
     transition: none;
+  }
+}
+
+/* -- Foundation ------------------------------------------------------- */
+
+/* The YouInSports Foundation page (`features/foundation/`). Its two portraits
+   sit on a studio backdrop lit from above, which is also what a frame shows
+   if its photograph is missing: a set waiting for its subject rather than a
+   broken image. */
+:root,
+[data-theme="dark"] {
+  --photo-backdrop:
+    radial-gradient(95% 65% at 50% -6%, rgb(52 118 160 / 0.4), transparent 72%),
+    linear-gradient(180deg, #0b2030 0%, #081a28 56%, #06141f 100%);
+  /* The viewfinder corners, the frame's label and a portrait's initials. */
+  --photo-mark: rgb(170 205 235 / 0.24);
+  --photo-label: rgb(170 205 235 / 0.55);
+  --photo-monogram: rgb(170 205 235 / 0.07);
+  /* The band behind the impact figure: a shade up from the page. */
+  --foundation-band: #061622;
+  /* Light falling on the hero. */
+  --foundation-light: rgb(44 143 227 / 0.15);
+  /* The pool of light the hero's medal hangs in. */
+  --medal-halo: rgb(240 107 40 / 0.2);
+}
+
+[data-theme="light"] {
+  --photo-backdrop:
+    radial-gradient(95% 65% at 50% -6%, rgb(255 255 255 / 0.9), transparent 72%),
+    linear-gradient(180deg, #e7e3db 0%, #dfdad0 56%, #d8d2c6 100%);
+  --photo-mark: rgb(13 27 38 / 0.22);
+  --photo-label: rgb(13 27 38 / 0.55);
+  --photo-monogram: rgb(13 27 38 / 0.06);
+  --foundation-band: #efebe3;
+  --foundation-light: rgb(255 255 255 / 0.8);
+  --medal-halo: rgb(255 255 255 / 0.85);
+}
+
+/* Crop marks at the four corners of an empty frame, as in a viewfinder. */
+.photo-corners {
+  --corner: 0.9rem;
+  background:
+    linear-gradient(var(--photo-mark) 0 0) 0 0 / var(--corner) 1px,
+    linear-gradient(var(--photo-mark) 0 0) 0 0 / 1px var(--corner),
+    linear-gradient(var(--photo-mark) 0 0) 100% 0 / var(--corner) 1px,
+    linear-gradient(var(--photo-mark) 0 0) 100% 0 / 1px var(--corner),
+    linear-gradient(var(--photo-mark) 0 0) 0 100% / var(--corner) 1px,
+    linear-gradient(var(--photo-mark) 0 0) 0 100% / 1px var(--corner),
+    linear-gradient(var(--photo-mark) 0 0) 100% 100% / var(--corner) 1px,
+    linear-gradient(var(--photo-mark) 0 0) 100% 100% / 1px var(--corner);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* A ring spreading out from a point and fading: small acts, bigger
+   possibilities. Each ring sets its own start with a negative delay. */
+@keyframes foundation-ripple {
+  from { scale: 0.16; opacity: 0; }
+  12% { opacity: 1; }
+  to { scale: 1; opacity: 0; }
+}
+
+.foundation-ripple {
+  animation: foundation-ripple 8s cubic-bezier(0.22, 0.6, 0.36, 1) infinite;
+}
+
+/* The canvas the hero's 3D medal is drawn on (`HeroMedal`). It covers only
+   the medal's part of the hero, so its edges are faded: in from under the
+   see-through navigation at the top, and out at the bottom and the side
+   facing the copy, so the medal's light and dust never stop at a line. */
+.medal-stage {
+  mask-image:
+    linear-gradient(to bottom, transparent 3.5rem, black 7.5rem, black calc(100% - 3rem), transparent),
+    linear-gradient(to right, transparent, black 14%);
+  mask-composite: intersect;
+}
+
+/* The pool of light behind the medal, orange by night and daylight by day.
+   It's CSS rather than part of the 3D scene because it never moves, so the
+   browser draws it once instead of every frame. `HeroMedal` centres it on
+   the medal's resting place. */
+.medal-halo {
+  background: radial-gradient(
+    circle calc(var(--medal-r, 0px) * 3) at var(--medal-x, 50%) var(--medal-y, 50%),
+    var(--medal-halo),
+    color-mix(in oklab, var(--medal-halo) 35%, transparent) 42%,
+    transparent
+  );
+}
+
+/* The words around the seal on the athlete's portrait, turning slowly. */
+@keyframes foundation-spin {
+  to { rotate: 360deg; }
+}
+
+.foundation-spin {
+  animation: foundation-spin 32s linear infinite;
+}
+
+/* Type painted across in the brand orange: the orange is a first background
+   layer whose width the page animates from 0% to 100% (`background-size`),
+   over the type's resting ink. */
+.text-sweep {
+  background-image: var(--brand-text), linear-gradient(var(--sweep-rest), var(--sweep-rest));
+  background-repeat: no-repeat;
+  background-size: 0% 100%, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  --sweep-rest: color-mix(in oklab, var(--tint) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foundation-ripple,
+  .foundation-spin {
+    animation: none !important;
   }
 }
 

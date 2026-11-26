@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PRIMARY_LINKS as LINKS, isSectionActive } from "@/components/navigation/links";
+import { AccountBarControls, AccountMenuLinks } from "@/components/navigation/AccountControls";
 import { Wordmark } from "@/components/ui/Primitives";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ShopNavControls } from "@/features/merchandise/nav/ShopNavControls";
@@ -22,7 +23,8 @@ const ease = [0.16, 1, 0.3, 1] as const;
  *
  * The links stay put on desktop and fold into a menu below that, which leaves
  * the middle of the bar free for `status`. The theme toggle never folds away:
- * it sits with the other controls at every width.
+ * it sits with the other controls at every width. Log in and Sign up close the
+ * bar on wide screens and fold into the menu with the links on small ones.
  */
 export function SiteNav({
   position = "fixed",
@@ -30,6 +32,7 @@ export function SiteNav({
   actions,
   onSearch,
   shopControls = true,
+  signUp = true,
 }: {
   position?: "fixed" | "static";
   /** Shown in the middle of the bar below `lg`, where the links have folded away. */
@@ -43,6 +46,13 @@ export function SiteNav({
    * bar (right under this one) carries them.
    */
   shopControls?: boolean;
+  /**
+   * The bar's Sign up button. A page whose own action already asks the
+   * visitor to join (the homepage's "Join", once there's a journey to save)
+   * turns it off, so the bar never shows two orange buttons that mean the
+   * same thing. The menu keeps it.
+   */
+  signUp?: boolean;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -139,6 +149,8 @@ export function SiteNav({
           {/* Saved items and the bag (in the store, or once the bag has items). */}
           {shopControls && <ShopNavControls />}
 
+          <AccountBarControls signUp={signUp} />
+
           {actions}
 
           <button
@@ -160,7 +172,9 @@ export function SiteNav({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.28, ease }}
-            className="absolute inset-x-0 top-full border-t border-tint/[0.07] bg-menu backdrop-blur-xl lg:hidden"
+            // Never taller than the screen below the bar: on a phone held
+            // sideways the account buttons at the foot stay reachable.
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-t border-tint/[0.07] bg-menu backdrop-blur-xl lg:hidden"
           >
             <nav className="flex flex-col px-6 py-4 md:px-10" aria-label="Mobile">
               {LINKS.map((link) => (
@@ -181,6 +195,7 @@ export function SiteNav({
                 <span className="font-display text-lg font-medium text-fg">Appearance</span>
                 <ThemeToggle tooltipAlign="end" />
               </div>
+              <AccountMenuLinks onNavigate={() => setMenuOpen(false)} />
             </nav>
           </motion.div>
         )}

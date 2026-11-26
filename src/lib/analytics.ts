@@ -35,9 +35,14 @@ export type AnalyticsEvent =
   | "journey_saved"
   | "journey_reset"
   | "demo_persona_loaded"
+  // Site bar: Log in and Sign up
+  | "account_cta_clicked"
   // About page
   | "about_viewed"
   | "about_cta_clicked"
+  // Foundation page
+  | "foundation_viewed"
+  | "foundation_cta_clicked"
   // Coming-soon pages
   | "coming_soon_viewed"
   | "coming_soon_cta_clicked"

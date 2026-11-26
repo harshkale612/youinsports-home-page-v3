@@ -1,6 +1,6 @@
 "use client";
 
 /** Placeholder — replaced by the page's animated motif. */
-export function FoundationMotif() {
+export function AccountMotif() {
   return <div aria-hidden className="size-full rounded-full border border-tint/10" />;
 }

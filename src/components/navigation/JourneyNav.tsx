@@ -27,6 +27,8 @@ export function JourneyNav({ onSave }: { onSave: () => void }) {
 
   return (
     <SiteNav
+      // Once there's a journey, "Join" saves it; it takes Sign up's place.
+      signUp={!hasJourney}
       onSearch={() => {
         setSearchOpen(true);
         trackEvent("search_opened");
