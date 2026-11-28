@@ -11,7 +11,7 @@ const MAX_TILT = 7;
 
 /**
  * Where the stage light sits on each placeholder, so the roster reads as a
- * set rather than eight copies of one card.
+ * set rather than copies of one card.
  */
 const GLOWS = [
   { orange: "18% 12%", blue: "92% 88%" },

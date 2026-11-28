@@ -16,6 +16,7 @@ export type TeamMember = {
 export const TEAM: TeamMember[] = [
   { id: "roshan-vilas-ingole", name: "Roshan Vilas Ingole", role: "Founder & Chief Executive Officer" },
   { id: "tushar-shelar", name: "Tushar Shelar", role: "Chief Technology Officer" },
+  { id: "harshavardhan-kale", name: "Harshavardhan Kale", role: "Design and Fullstack Engineer" },
   { id: "sahil-yadav", name: "Sahil Yadav", role: "Machine Learning Engineer" },
   { id: "tejavardhan-vydyam", name: "TejaVardhan Vydyam", role: "VLSI Engineer" },
   { id: "saily-walunj", name: "Saily Walunj", role: "QA Engineer" },
